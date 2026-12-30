@@ -108,9 +108,26 @@ export function ProjectsSection() {
                       <Users size={13} aria-hidden="true" />
                       <span>
                         Mit{' '}
-                        {project.collaborators.length <= 3
-                          ? project.collaborators.join(', ')
-                          : `${project.collaborators.slice(0, 3).join(', ')} +${project.collaborators.length - 3} weitere`}
+                        {project.collaborators.slice(0, 3).map((person, idx, arr) => (
+                          <span key={person.name}>
+                            {person.url ? (
+                              <a
+                                href={person.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="collab-inline-link"
+                              >
+                                {person.name}
+                              </a>
+                            ) : (
+                              person.name
+                            )}
+                            {idx < arr.length - 1 ? ', ' : ''}
+                          </span>
+                        ))}
+                        {project.collaborators.length > 3
+                          ? ` +${project.collaborators.length - 3} weitere`
+                          : ''}
                       </span>
                     </div>
                   )}

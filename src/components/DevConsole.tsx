@@ -211,7 +211,11 @@ export function DevConsole({
           '',
           `Stack: ${match.techStack.join(', ')}`,
           ...(match.collaborators && match.collaborators.length
-            ? [`Mitwirkende: ${match.collaborators.join(', ')}`]
+            ? [
+                `Mitwirkende: ${match.collaborators
+                  .map((c) => (c.url ? `${c.name} (${c.url})` : c.name))
+                  .join(', ')}`,
+              ]
             : []),
           ...(match.links.length
             ? [`Links: ${match.links.map((l) => `${l.label}: ${l.url}`).join(' | ')}`]

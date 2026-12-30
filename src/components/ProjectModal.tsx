@@ -99,11 +99,24 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <>
             <div className="modal-section-label">Mitwirkende</div>
             <div className="tech-tags" style={{ marginBottom: 0 }}>
-              {project.collaborators.map((person) => (
-                <span key={person} className="tech-tag">
-                  {person}
-                </span>
-              ))}
+              {project.collaborators.map((person) =>
+                person.url ? (
+                  <a
+                    key={person.name}
+                    href={person.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tech-tag tech-tag-link"
+                  >
+                    <span>{person.name}</span>
+                    <ExternalLink size={11} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span key={person.name} className="tech-tag">
+                    {person.name}
+                  </span>
+                )
+              )}
             </div>
           </>
         )}

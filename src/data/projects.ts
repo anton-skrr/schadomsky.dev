@@ -13,6 +13,11 @@ export interface ProjectLink {
   type: 'github' | 'press' | 'web';
 }
 
+export interface ProjectCollaborator {
+  name: string;
+  url?: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -24,7 +29,7 @@ export interface Project {
   featured: boolean;
   imageUrl?: string;
   imageAlt?: string;
-  collaborators?: string[];
+  collaborators?: ProjectCollaborator[];
   summary: string;
   highlights: string[];
   architecture: string;
@@ -123,7 +128,10 @@ export const projects: Project[] = [
       'CoreLocation',
       'Docker',
     ],
-    collaborators: ['Simon Wenzel', 'Luca Bunse'],
+    collaborators: [
+      { name: 'Simon Felix Wenzel' },
+      { name: 'Luca Bunse' },
+    ],
     links: [],
   },
   {
@@ -175,12 +183,12 @@ export const projects: Project[] = [
       'Datengetriebene Web-App mit aufbereiteten Parkraumdaten, Vorhersagemodellen nach Zeitfenster und Parkhaus sowie einer schlichten Oberfläche für Autofahrer.',
     techStack: ['Python', 'Machine Learning', 'Data Science', 'Web'],
     collaborators: [
-      'Lennart Baur',
-      'Errikos Kontogiannis',
-      'Finn Krummel',
-      'Louis Kramer',
-      'Joshua Römmich',
-      'Simon Wenzel',
+      { name: 'Lennart Baur' },
+      { name: 'Errikos Kontogiannis' },
+      { name: 'Finn Krummel' },
+      { name: 'Louis Kramer' },
+      { name: 'Joshua Römmich' },
+      { name: 'Simon Felix Wenzel' },
     ],
     links: [
       {
@@ -247,17 +255,17 @@ export const projects: Project[] = [
       'Java-11-Multi-Module-Maven-Projekt, das die Spielsteuerung strikt von Teilnehmer-Engines trennt, sodass verschiedene KI-Strategien austauschbar gegeneinander spielen können.',
     techStack: ['Java 11', 'Maven', 'Multi-Module', 'Game AI', 'GitLab'],
     collaborators: [
-      'Joshua-Joel Römmich',
-      'Simon Wenzel',
-      'Alexander Thüte',
-      'Tobias Tappe',
-      'Eugen Shulimov',
-      'Luise Hennigs',
-      'Luca Bunse',
-      'Torben Wippermann',
-      'Annika Seliger',
-      'Jonas Cicholas',
-      'Wilfried Moutcheu',
+      { name: 'Joshua-Joel Römmich' },
+      { name: 'Simon Felix Wenzel' },
+      { name: 'Tobias Tappe', url: 'https://www.tobiastappe.site/#projects' },
+      { name: 'Alexander Thüte' },
+      { name: 'Eugen Shulimov' },
+      { name: 'Luise Hennigs' },
+      { name: 'Luca Bunse' },
+      { name: 'Torben Wippermann' },
+      { name: 'Annika Seliger' },
+      { name: 'Jonas Cicholas' },
+      { name: 'Wilfried Moutcheu' },
     ],
     links: [],
   },
@@ -280,7 +288,10 @@ export const projects: Project[] = [
     architecture:
       'Unity-XR-Aufbau mit mehreren Szenen, modularem Modifier-Stack für Terrain-Layer sowie Interaktionsskripten für Ray- und Blicksteuerung.',
     techStack: ['Unity', 'C#', 'XR Interaction Toolkit', 'Shader Graph', 'VR'],
-    collaborators: ['Hans Simon Ringwald', 'Jonas Michael Cicholas'],
+    collaborators: [
+      { name: 'Hans Simon Ringwald' },
+      { name: 'Jonas Michael Cicholas' },
+    ],
     links: [],
   },
   {

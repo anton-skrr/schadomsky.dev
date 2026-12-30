@@ -817,6 +817,30 @@ pre,
   color: var(--accent);
 }
 
+.collab-inline-link {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+.collab-inline-link:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.tech-tag-link {
+  gap: 5px;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.tech-tag-link:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .project-footer {
   display: flex;
   align-items: center;
