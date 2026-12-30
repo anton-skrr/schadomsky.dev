@@ -49,8 +49,6 @@ export const projects: Project[] = [
     source: 'Eigenprojekt',
     year: '2026',
     featured: true,
-    imageUrl: '/projects/geoverse.jpg',
-    imageAlt: 'GEOVERSE iOS-Vorschau mit 3D-Globus, MapStrike-Spielrunde und Ergebnisansicht',
     summary:
       'Meine Geografie-Spieleplattform für iOS, Android und Web. Läuft offline auf gebündelten Vektorkarten mit einer eigenen Pure-Dart-Engine und einem interaktiven 3D-Orbit-Globus.',
     highlights: [
@@ -82,8 +80,6 @@ export const projects: Project[] = [
     source: 'Eigenprojekt',
     year: '2025/2026',
     featured: true,
-    imageUrl: '/projects/dorfmeister.jpg',
-    imageAlt: 'Dorfmeister FC Feature-Grafik mit Low-Poly-Dorfplatz, Vereinsheim, Traktor und zwei Spielern',
     summary:
       'Ein 3D-Fußball-Manager im Low-Poly-Look für Android und iOS. Man startet in der Kreisklasse B, baut sein Vereinsgelände aus und spielt Spiele selbst im Arcade-Modus oder coacht live von der Seitenlinie.',
     highlights: [
@@ -106,8 +102,6 @@ export const projects: Project[] = [
     source: 'Eigenprojekt',
     year: '2025/2026',
     featured: true,
-    imageUrl: '/projects/stagehopper.jpg',
-    imageAlt: 'Stagehopper iOS-App mit Gigs-Nearby-Radar, Konzerten in Berlin und Check-In-Funktion',
     summary:
       'Inspiriert von Futbology, aber für Konzerte, Festivals und Clubnächte. Mit eigener Python-REST-API und nativen Clients in SwiftUI und Jetpack Compose.',
     highlights: [
@@ -139,8 +133,6 @@ export const projects: Project[] = [
     source: 'Eigenprojekt',
     year: '2026',
     featured: true,
-    imageUrl: '/projects/schleudersitz.jpg',
-    imageAlt: 'Schleudersitz Grafik mit weißem Low-Poly-Cabrio in einer roten Schleuder vor Himmel und Hügeln',
     summary:
       'Ein schnelles Handyspiel in Godot 4.8: Agenten-Cabrio in die Riesenschleuder spannen, durch prozedurale Bergtäler schießen, Bossen ausweichen und das Auto nach und nach aufrüsten.',
     highlights: [
