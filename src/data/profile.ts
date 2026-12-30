@@ -41,7 +41,7 @@ export const profile: ProfileData = {
   universityUrl: 'https://uni-paderborn.de/',
   avatarUrl: '/anton-avatar.jpg',
   summary:
-    'Leidenschaftlicher Informatikstudent an der Universität Paderborn mit Praxiserfahrung in Bilddaten-Analyse & Python-Pipelines (dSPACE), Programmierlehre (Coding Giants) sowie eigenen Full-Stack-, Mobile-, Game- und KI-Projekten.',
+    'Leidenschaftlicher Informatikstudent und Tutor für Datenstrukturen & Algorithmen an der Universität Paderborn mit Praxiserfahrung in Bilddaten-Analyse & Python-Pipelines (dSPACE), Programmierlehre (Coding Giants) sowie eigenen Full-Stack-, Mobile-, Game- und KI-Projekten.',
   heroMetrics: [
     { value: '9', label: 'Projekte' },
     { value: 'iOS · Android · 3D · Web', label: 'Plattformen' },

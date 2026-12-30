@@ -34,6 +34,20 @@ export interface DigitalSkillItem {
 
 export const experienceIt: ExperienceItem[] = [
   {
+    id: 'upb-dua-tutor',
+    role: 'Werkstudent / Tutor — Datenstrukturen und Algorithmen (DuA)',
+    company:
+      'Universität Paderborn · FG Theory of Distributed Systems (Prof. Dr. Christian Scheideler)',
+    location: 'Paderborn',
+    period: '10/2026 – Aktuell (WiSe 2026/27)',
+    type: 'it',
+    highlights: [
+      'Leitung und Durchführung einer eigenen Übungsgruppe im Bachelor-Modul „Datenstrukturen und Algorithmen“ (DuA)',
+      'Vermittlung von Entwurfs- und Analysemethoden effizienter Algorithmen und Datenstrukturen (Sortierverfahren, dynamische Datenstrukturen, Graphenalgorithmen)',
+      'Korrektur und Besprechung von Übungsaufgaben sowie fachliche Betreuung von Informatik-Studierenden',
+    ],
+  },
+  {
     id: 'coding-giants',
     role: 'Werkstudent — Online-Programmierkurse',
     company: 'Coding Giants Germany GmbH',
@@ -117,7 +131,7 @@ export const education: EducationItem[] = [
     location: 'Paderborn',
     period: '10/2022 – Aktuell',
     url: 'https://uni-paderborn.de/',
-    note: 'Studium der Informatik mit Fokus auf Algorithmen, Softwaretechnik (u. a. SWTPra) und datengetriebene Anwendungen; studentisches Engagement im Umfeld von Algorithmen & Datenstrukturen.',
+    note: 'Studium der Informatik mit Fokus auf Algorithmen & Datenstrukturen, Softwaretechnik (u. a. SWTPra) sowie datengetriebene Anwendungen.',
   },
   {
     id: 'theodorianum',
