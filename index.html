@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0F14" />
+    <meta
+      name="description"
+      content="Persönliche Entwicklerwebseite von Anton Schadomsky — Informatikstudent (B.Sc.) an der Universität Paderborn, Softwareentwickler, Projekte & Lebenslauf."
+    />
+    <link rel="canonical" href="https://schadomsky.dev/" />
+
+    <!-- Open Graph / Social Previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Anton Schadomsky" />
+    <meta property="og:title" content="Anton Schadomsky — Informatik & Softwareentwicklung" />
+    <meta
+      property="og:description"
+      content="Informatikstudent (B.Sc.) an der Universität Paderborn — Mobile-Apps, 3D-Spiele, KI-Projekte & Lebenslauf."
+    />
+    <meta property="og:url" content="https://schadomsky.dev/" />
+    <meta property="og:image" content="https://schadomsky.dev/anton-avatar.jpg" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Anton Schadomsky — Informatik & Softwareentwicklung" />
+    <meta
+      name="twitter:description"
+      content="Informatikstudent (B.Sc.) an der Universität Paderborn — Mobile-Apps, 3D-Spiele, KI-Projekte & Lebenslauf."
+    />
+    <meta name="twitter:image" content="https://schadomsky.dev/anton-avatar.jpg" />
+
+    <title>Anton Schadomsky — Informatik &amp; Softwareentwicklung</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F14'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='28' font-weight='700' fill='%232DD4BF'%3EAS%3C/text%3E%3C/svg%3E"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#0B0F14' : '#F8FAFC');
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

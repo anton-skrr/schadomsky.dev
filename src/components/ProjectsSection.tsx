@@ -1,0 +1,123 @@
+import { useState } from 'react';
+import { ArrowUpRight, ExternalLink, Github } from 'lucide-react';
+import {
+  projectCategories,
+  projects,
+  type Project,
+  type ProjectCategory,
+} from '../data/projects';
+import { ProjectModal } from './ProjectModal';
+
+function sourceClass(source: Project['source']): string {
+  if (source === 'DEV') return 'dev';
+  if (source === 'Lebenslauf & Internet') return 'press';
+  return 'uni';
+}
+
+export function ProjectsSection() {
+  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('Alle');
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
+
+  const visibleProjects =
+    selectedCategory === 'Alle'
+      ? projects
+      : projects.filter((project) => project.category === selectedCategory);
+
+  return (
+    <section id="projects" className="section">
+      <div className="container">
+        <div className="section-header">
+          <div>
+            <div className="section-kicker">01 // Projekte</div>
+            <h2 className="section-title">Ausgewählte Software- &amp; Uni-Projekte</h2>
+            <p className="section-desc">
+              Von nativen Mobile-Apps über 3D-Spiele in Unity &amp; Godot bis hin zu
+              KI-Anwendungen aus Lebenslauf, DEV-Workspace und Universität Paderborn.
+            </p>
+          </div>
+        </div>
+
+        <div className="filter-bar no-print" style={{ marginBottom: 26 }} role="tablist" aria-label="Projekte filtern">
+          {projectCategories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === cat}
+              className={`filter-btn ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </button>
+          ))}
+          <span className="filter-count">
+            {visibleProjects.length} / {projects.length} Projekte
+          </span>
+        </div>
+
+        <div className="projects-grid">
+          {visibleProjects.map((project) => {
+            const shownTags = project.techStack.slice(0, 5);
+            const extraCount = project.techStack.length - shownTags.length;
+
+            return (
+              <article key={project.id} className="project-card">
+                <div className="project-meta">
+                  <span className={`source-badge ${sourceClass(project.source)}`}>
+                    {project.source}
+                  </span>
+                  <span className="project-year">{project.year}</span>
+                </div>
+
+                <h3 className="project-title">{project.title}</h3>
+                <p className="project-tagline">{project.tagline}</p>
+                <p className="project-summary">{project.summary}</p>
+
+                <div className="tech-tags">
+                  {shownTags.map((tag) => (
+                    <span key={tag} className="tech-tag">
+                      {tag}
+                    </span>
+                  ))}
+                  {extraCount > 0 && <span className="tech-tag">+{extraCount}</span>}
+                </div>
+
+                <div className="project-footer no-print">
+                  <div className="project-links">
+                    {project.links.slice(0, 2).map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ext-link"
+                      >
+                        {link.type === 'github' ? (
+                          <Github size={14} aria-hidden="true" />
+                        ) : (
+                          <ExternalLink size={13} aria-hidden="true" />
+                        )}
+                        <span>{link.label}</span>
+                      </a>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setActiveProject(project)}
+                  >
+                    <span>Details</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
+    </section>
+  );
+}
