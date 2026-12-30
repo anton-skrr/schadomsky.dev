@@ -39,6 +39,59 @@ export const projectCategories: ProjectCategory[] = [
 
 export const projects: Project[] = [
   {
+    id: 'geoverse',
+    slug: 'geoverse',
+    title: 'GEOVERSE',
+    tagline: 'Geografie-Gaming-Plattform mit 3D-Orbit-Globus, TerraTrace & Atlas',
+    category: 'Mobile & Apps',
+    source: 'DEV',
+    year: '2026',
+    featured: true,
+    summary:
+      'Offline-fähige Geografie-Spieleplattform für iOS, Android und Web auf Basis von Flutter, einer entkoppelten Pure-Dart-Game-Engine und eigenem 3D-Orbit-Globus — inklusive Online-Räumen, Panorama-Modus und interaktivem Atlas.',
+    highlights: [
+      'Pure-Dart-Game-Engine (`geoverse_engine`, 117 Unit-Tests), eigener Dart-Server (`geoverse_server` für Online-Räume & Schulmodus) und Flutter-App in 4 Sprachen (154 App-Tests)',
+      'TerraTrace: Street-Level-/Panorama-Modus mit 265 Orten in 91 Ländern (Wikimedia Commons & Panoramax) in 8 Varianten (u. a. Classic, No Move, NMPZ, Speedrun, Country Streak)',
+      'TerraDivide für 162 Länder inkl. Zufalls-Kartenausschnitten, Insel-Logik & Satellitenbild-Pipeline (`bake_ground.py`) sowie Atlas (25 Kategorien, 132 Wahrzeichen, 16 deutsche & 50 US-Bundesstaaten)',
+      '10 Spielmodi offline spielbar dank gebündelter Vektorkarten und eigener Python-Geodaten- & Textur-Pipeline (`bake_orbit.py`)',
+    ],
+    architecture:
+      'Monorepo aus `packages/geoverse_engine` (Regeln, Scoring, Progression), `packages/geoverse_server` (Online-Räume & Web-Auslieferung), `app/` (Flutter-UI, Vektorkarten, Orbit-Globus, i18n) sowie Python-Pipelines unter `tools/` — abgesichert durch 270+ automatisierte Unit-, Widget- und iOS-Integrationstests.',
+    techStack: [
+      'Flutter',
+      'Dart',
+      'Dart Server',
+      'Python',
+      'Vektorkarten',
+      'iOS',
+      'Android',
+      'Web',
+    ],
+    links: [],
+  },
+  {
+    id: 'dorfmeister',
+    slug: 'dorfmeister',
+    title: 'Dorfmeister FC',
+    tagline: '3D-Comic-Fußball-Manager in Unity 6 (Release 1.0.0 · Android & iOS)',
+    category: 'Games & 3D/VR',
+    source: 'DEV',
+    year: '2025/2026',
+    featured: true,
+    summary:
+      'Plattformübergreifendes 3D-Fußball-Managerspiel im comichaften Stil mit Unity 6 und der Universal Render Pipeline (URP) — vom Dorfplatz bis zur Weltspitze, inzwischen mit verifizierten Release-1.0.0-Builds.',
+    highlights: [
+      '9 nationale Ligen (Kreisklasse B bis 1. Meisterliga), 7 nationale & internationale Pokalwettbewerbe, Medien-System, Living Club/World/Squad & Ensemble-Cutscenes',
+      'Dual-Modus vor jedem Spieltag (3D-Arcade selbst spielen oder 3D-Live-Taktik), ausbaubares 3D-Vereinsgelände (Stufe 1–10) & mehrstufige Vertragsverhandlungen',
+      'Verifizierte Android-`.aab`- & iOS-Xcode-Builds für Release 1.0.0 inkl. Store-Paket, App-Icons & `PrivacyInfo`',
+      'Umfangreiche automatisierte QA-Suite (>570 EditMode- & PlayMode-Tests) und eigener `CompactJsonSerializer` für kompakte, integritätsgeprüfte Spielstände',
+    ],
+    architecture:
+      'Entwickelt in Unity 6 (URP) mit klar strukturierten C#-Core-Systemen für Liga-Simulation, Spieltag-Physik, Vereinsausbau, Vertragslogik, kompakte Save-Serialisierung und Store-Adapter für Android und iOS.',
+    techStack: ['Unity 6', 'C#', 'URP', 'Android (.aab)', 'iOS', 'Automated QA'],
+    links: [],
+  },
+  {
     id: 'stagehopper',
     slug: 'stagehopper',
     title: 'Stagehopper',
@@ -48,15 +101,15 @@ export const projects: Project[] = [
     year: '2025/2026',
     featured: true,
     summary:
-      'Full-Stack-Plattform für Live-Musik-, Festival- und Venue-Groundhopping — inspiriert von Futbology und Grounder, mit nativen Apps für iOS und Android.',
+      'Full-Stack-Plattform für Live-Musik-, Festival- und Venue-Groundhopping — inspiriert von Futbology und Grounder, mit nativen Apps für iOS und Android sowie Social-Feed.',
     highlights: [
-      'Zero-Dependency Python 3.11 REST-API mit SQLite und Haversine-GPS-Umkreissuche',
-      'Native iOS-App (SwiftUI, MapKit, CoreLocation, PhotosUI) & native Android-App (Kotlin, Jetpack Compose, Material 3)',
-      'GPS-Check-in-Logbuch (≤ 2,5 km Verifikation), Ticket-Tracker, Sammelalbum, 9 Badges & Freundes-Feed',
-      'Vollständiger CSV-Logbuch-Export und Offline-Fallback-Vorschau für beide Clients',
+      'Zero-Dependency Python 3.11 + SQLite REST-API mit Haversine-GPS-Umkreissuche, Nutzerprofilen und Social-Feed (Follows, Posts, Hashtags, Kommentare, Antworten & Votes)',
+      'Native iOS-App (SwiftUI, MapKit, CoreLocation, PhotosUI) & native Android-App (Kotlin, Jetpack Compose, Material 3) mit ViewModel- & API-Integrationstests',
+      'GPS-Check-in-Logbuch (≤ 2,5 km Verifikation), Ticket-Tracker, Sammelalbum, 9 Badges & CSV-Export',
+      'Offline-Fallback-Vorschau für beide Clients sowie Docker-Setup für lokales Deployment',
     ],
     architecture:
-      'Sauber getrennte Drei-Schichten-Architektur: Das Python-Backend stellt eine schlanke, per unittest geprüfte REST-API mit SQLite bereit. iOS (SwiftUI, async/await) und Android (Jetpack Compose, Coroutines) binden dieselbe Schnittstelle an und fallen im Offline-Modus graceful auf lokale Daten zurück.',
+      'Sauber getrennte Drei-Schichten-Architektur: Das Python-Backend stellt eine per unittest geprüfte REST-API mit SQLite bereit. iOS (SwiftUI, async/await) und Android (Jetpack Compose, Coroutines, getestete ViewModels) binden dieselbe Schnittstelle an und fallen offline graceful auf lokale Daten zurück.',
     techStack: [
       'Python 3.11',
       'SQLite',
@@ -70,54 +123,10 @@ export const projects: Project[] = [
     links: [],
   },
   {
-    id: 'dorfmeister',
-    slug: 'dorfmeister',
-    title: 'Dorfmeister FC',
-    tagline: '3D-Comic-Fußball-Manager in Unity 6 (Android & iOS)',
-    category: 'Games & 3D/VR',
-    source: 'DEV',
-    year: '2025/2026',
-    featured: true,
-    summary:
-      'Plattformübergreifendes 3D-Fußball-Managerspiel im comichaften Stil mit Unity 6 und der Universal Render Pipeline (URP) — vom Dorfplatz bis zur Weltspitze.',
-    highlights: [
-      'Aufstieg durch 9 nationale Ligen (Kreisklasse B bis 1. Meisterliga) plus 7 Pokalwettbewerbe',
-      'Dual-Modus vor jedem Spieltag: 3D-Arcade selbst spielen oder 3D-Live-Taktik als Trainer steuern',
-      'Ausbaubares 3D-Vereinsgelände (Stufe 1–10) mit sofort sichtbaren Änderungen im Hub & Stadion',
-      'Mehrstufige Vertragsverhandlungen für Transfer-Spieler, NLZ-Talente und 7 Trainerstab-Rollen',
-    ],
-    architecture:
-      'Entwickelt in Unity 6 (URP) mit klar strukturierten C#-Core-Systemen für Liga-Simulation, Spieltag-Physik, Vereinsausbau, Vertragslogik und vorbereiteten IAP-/Ads-Adaptern für Android und iOS.',
-    techStack: ['Unity 6', 'C#', 'URP', 'Android', 'iOS', '3D'],
-    links: [],
-  },
-  {
-    id: 'geoverse',
-    slug: 'geoverse',
-    title: 'GEOVERSE',
-    tagline: 'Offline-fähige Geografie-Gaming-Plattform mit 3D-Orbit-Globus',
-    category: 'Mobile & Apps',
-    source: 'DEV',
-    year: '2026',
-    featured: true,
-    summary:
-      'Geografie-Spieleplattform für iOS, Android und Web auf Basis von Flutter und einer entkoppelten Pure-Dart-Game-Engine mit eigenem 3D-Orbit-Globus.',
-    highlights: [
-      'Entkoppelte Pure-Dart-Engine (`geoverse_engine`) ohne Flutter-Abhängigkeit — server- & testfähig',
-      '8 Spielmodi (MapStrike, WorldWise, NearSphere, PinPoint, TerraReveal, GeoClash, Rank the World, TerraDivide) in 4 Sprachen',
-      'Eigene Python-Pipeline für versionierte Geodaten, Bevölkerungsraster und gebackene Globus-Texturen (`bake_orbit.py`)',
-      'Komplett offline spielbar dank gebündelter Vektorkarten ohne laufende Tile-API-Kosten',
-    ],
-    architecture:
-      'Monorepo aus `packages/geoverse_engine` (Regeln, Scoring, Progression), `app/` (Flutter-UI, Vektorkarten, Orbit-Globus, i18n) und `tools/data_pipeline` (Python-Aufbereitung). Umfassend abgesichert durch Unit-, Widget- und iOS-Integrationstests.',
-    techStack: ['Flutter', 'Dart', 'Python', 'Vektorkarten', 'iOS', 'Web'],
-    links: [],
-  },
-  {
     id: 'schleudersitz',
     slug: 'schleudersitz',
     title: 'Schleudersitz',
-    tagline: 'Prozedurales Low-Poly-Arcade-Spiel in Godot 4.8',
+    tagline: 'Prozedurales Low-Poly-Arcade-Spiel in Godot 4.8 (Version 1.6.0)',
     category: 'Games & 3D/VR',
     source: 'DEV',
     year: '2026',
@@ -125,14 +134,21 @@ export const projects: Project[] = [
     summary:
       'Low-Poly-Handyspiel in Godot 4.8: Agenten-Cabrio in die Riesenschleuder spannen, abschießen, durch endlose prozedurale Bergtäler fliegen und aufrüsten.',
     highlights: [
-      '15 prozedural kombinierte Biomtypen, 9 Streckenformen, modularer Boss-Baukasten & dynamische Verfolger',
-      'Alle 3D-Modelle, Effekte und Shader (Himmel, Wasser, Lack, Flammen, Wasserfälle) per Code erzeugt',
-      'Grafikfreie, headless-testbare Fahr- und Flugphysik (`car_sim.gd`, `course_gen.gd`)',
-      'Eigene Python-Audiosynthese (`make_audio.py`) mit NumPy & FFmpeg für Musik und Soundeffekte',
+      'Version 1.6.0 mit 15 prozedural gemischten Biomtypen, 9 Streckenformen, modularem Boss-Baukasten, dynamischen Verfolgern & Zeitlupen-Schleudersitz',
+      'Fuhrpark aus 7 Fahrzeugen mit eigener Meisterschaft, Sammelalbum (26 Gadgets & 40 Kosmetik-Items), Zentrale mit Agentenkoffern & Prestige-System („Neue Identität“)',
+      'Alle 3D-Meshes & GLSL-Shader (Himmel, Wasser, Lack, Flammen, Wasserfälle) per Code erzeugt; headless-testbare Fahr-/Flugphysik (`car_sim.gd`, `course_gen.gd`)',
+      'Eigene Python-Audiosynthese (NumPy/FFmpeg) sowie Google-Play-Billing- & AdMob-Integration für den Android-Release vorbereitet',
     ],
     architecture:
-      'Strikte Trennung zwischen deterministischer Simulation (Balancing, Kursgenerator, Physik, Boss-KI — per `godot --headless` testbar) und prozeduraler Darstellungsschicht aus GDScript-Mesh-Baukasten und custom GLSL-Shadern.',
-    techStack: ['Godot 4.8', 'GDScript', 'GLSL Shader', 'Python', 'NumPy', 'FFmpeg'],
+      'Strikte Trennung zwischen deterministischer Simulation (Balancing, Kursgenerator, Physik, Boss-KI, Meta-Progression — per `godot --headless` testbar) und prozeduraler Darstellungsschicht aus GDScript-Mesh-Baukasten und custom GLSL-Shadern.',
+    techStack: [
+      'Godot 4.8',
+      'GDScript',
+      'GLSL Shader',
+      'Python',
+      'NumPy',
+      'FFmpeg',
+    ],
     links: [],
   },
   {
@@ -169,6 +185,33 @@ export const projects: Project[] = [
         label: 'Westfalen-Blatt',
         url: 'https://www.westfalen-blatt.de/owl/kreis-paderborn/paderborn/parkplatzsuche-schuler-entwickeln-app-fur-autofahrer-in-paderborn-2558086',
         type: 'press',
+      },
+    ],
+  },
+  {
+    id: 'schadomsky-dev',
+    slug: 'schadomsky-dev',
+    title: 'schadomsky.dev — Entwicklerwebseite',
+    tagline: 'Klassisches Developer-Portfolio mit Terminal & Pathfinding-Labor',
+    category: 'Web & Uni',
+    source: 'DEV',
+    year: '2026',
+    featured: false,
+    summary:
+      'Diese persönliche Entwicklerwebseite mit Dark-/Lightmode, lokal gebündelten DSGVO-sicheren Fonts, interaktivem CLI-Terminal, 6-Algorithmen-Pathfinding-Visualizer und automatischem GitHub-Pages-Deployment.',
+    highlights: [
+      'React 19 + TypeScript + Vite mit modularem CSS-Token-System (Dark-/Lightmode ohne FOUC & druckoptimierter Lebenslauf)',
+      'Interaktives Terminal (`neofetch`, `ls`, `cat`, `theme`, `algo`) und HiDPI-Canvas für 6 Suchalgorithmen (`A*`, `Dijkstra`, `BFS`, `DFS`, `Greedy`, `Bi-BFS`)',
+      '0 externe Drittanbieter-Requests dank lokaler `@fontsource`-Fonts und CI/CD über GitHub Actions auf GitHub Pages',
+    ],
+    architecture:
+      'Statische Single-Page-Application ohne Backend-Abhängigkeit, mit datengetriebenen TypeScript-Modulen unter `src/data/`, barrierefreien Modals und automatischem Build-/Deploy-Workflow für `schadomsky.dev`.',
+    techStack: ['React 19', 'TypeScript', 'Vite', 'HTML5 Canvas', 'GitHub Actions'],
+    links: [
+      {
+        label: 'GitHub',
+        url: 'https://github.com/anton-skrr/schadomsky.dev',
+        type: 'github',
       },
     ],
   },

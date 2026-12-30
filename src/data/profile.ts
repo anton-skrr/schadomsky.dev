@@ -43,7 +43,7 @@ export const profile: ProfileData = {
   summary:
     'Leidenschaftlicher Informatikstudent an der Universität Paderborn mit Praxiserfahrung in Bilddaten-Analyse & Python-Pipelines (dSPACE), Programmierlehre (Coding Giants) sowie eigenen Full-Stack-, Mobile-, Game- und KI-Projekten.',
   heroMetrics: [
-    { value: '8+', label: 'Projekte' },
+    { value: '9', label: 'Projekte' },
     { value: 'iOS · Android · 3D · Web', label: 'Plattformen' },
     { value: '2+ Jahre', label: 'Werkstudent' },
   ],

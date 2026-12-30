@@ -232,19 +232,19 @@ pre,
 .hero-profile {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 22px;
+  margin-bottom: 22px;
 }
 
 .avatar-wrap {
   position: relative;
-  width: 82px;
-  height: 82px;
+  width: 124px;
+  height: 124px;
   border-radius: 50%;
   flex-shrink: 0;
-  padding: 3px;
+  padding: 4px;
   background: linear-gradient(135deg, var(--accent), var(--border-strong));
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .avatar-img,
@@ -253,9 +253,9 @@ pre,
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center 20%;
   display: block;
-  border: 2px solid var(--bg);
+  border: 3px solid var(--bg);
 }
 
 .avatar-fallback {
@@ -266,18 +266,18 @@ pre,
   color: var(--accent);
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 1.35rem;
+  font-size: 1.85rem;
 }
 
 .status-dot {
   position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 15px;
-  height: 15px;
+  right: 5px;
+  bottom: 5px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: #22c55e;
-  border: 2.5px solid var(--bg);
+  border: 3px solid var(--bg);
 }
 
 .hero-badge {
@@ -615,6 +615,13 @@ pre,
 
 .algo-pill:hover:not(.active) {
   color: var(--text);
+}
+
+.algo-caption {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--terminal-dim);
+  margin: -4px 0 0;
 }
 
 .algo-canvas-wrap {
@@ -1379,6 +1386,11 @@ pre,
   .hero-profile {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .avatar-wrap {
+    width: 104px;
+    height: 104px;
   }
 
   .contact-card {

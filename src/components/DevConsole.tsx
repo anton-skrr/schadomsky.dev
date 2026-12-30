@@ -5,7 +5,12 @@ import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { skillCategories } from '../data/skills';
 import type { Theme } from '../hooks/useTheme';
-import { PathfindingLab } from './PathfindingLab';
+import {
+  ALGO_META,
+  PathfindingLab,
+  type AlgoKind,
+  type AutoRunRequest,
+} from './PathfindingLab';
 
 interface TerminalEntry {
   id: number;
@@ -33,6 +38,12 @@ const KNOWN_COMMANDS = [
   'theme light',
   'theme toggle',
   'algo',
+  'algo astar',
+  'algo dijkstra',
+  'algo bfs',
+  'algo dfs',
+  'algo greedy',
+  'algo bibfs',
   'open projects',
   'open cv',
   'open skills',
@@ -65,7 +76,8 @@ export function DevConsole({
   focusSignal,
 }: DevConsoleProps) {
   const [activeTab, setActiveTab] = useState<'terminal' | 'algo'>('terminal');
-  const [autoRunSignal, setAutoRunSignal] = useState(0);
+  const [autoRunRequest, setAutoRunRequest] = useState<AutoRunRequest | null>(null);
+  const autoRunCounter = useRef(1);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
@@ -145,7 +157,7 @@ export function DevConsole({
           '  skills             Tech-Stack nach Kategorie',
           '  theme <dark|light|toggle>',
           '                     Farbmodus live umschalten',
-          '  algo               A* Pathfinding-Demo öffnen & starten',
+          '  algo [name]        Suchalgorithmus starten (astar|dijkstra|bfs|dfs|greedy|bibfs)',
           '  open <section>     projects | cv | skills | contact',
           '  clear              Terminal leeren',
         ].join('\n')
@@ -246,9 +258,29 @@ export function DevConsole({
     }
 
     if (cmd === 'algo' || cmd === 'astar' || cmd === 'pathfinding') {
-      pushEntry(trimmed, 'Starte A* Pathfinding-Visualizer…', 'accent');
+      const validAlgos: AlgoKind[] = ['astar', 'dijkstra', 'bfs', 'dfs', 'greedy', 'bibfs'];
+      const normalized = arg.replace('-', '').replace('*', 'star');
+      const chosen: AlgoKind =
+        arg === ''
+          ? 'astar'
+          : validAlgos.includes(normalized as AlgoKind)
+            ? (normalized as AlgoKind)
+            : 'astar';
+      if (arg !== '' && !validAlgos.includes(normalized as AlgoKind)) {
+        pushEntry(
+          trimmed,
+          `Unbekannter Algorithmus "${arg}". Verfügbar: ${validAlgos.join(', ')}`,
+          'error'
+        );
+        return;
+      }
+      pushEntry(
+        trimmed,
+        `Starte ${ALGO_META[chosen].label}-Visualizer (${ALGO_META[chosen].description})…`,
+        'accent'
+      );
       setActiveTab('algo');
-      setAutoRunSignal((prev) => prev + 1);
+      setAutoRunRequest({ id: autoRunCounter.current++, algo: chosen });
       return;
     }
 
@@ -328,7 +360,7 @@ export function DevConsole({
             onClick={() => setActiveTab('algo')}
           >
             <Sparkles size={12} aria-hidden="true" />
-            <span>A* Pathfinding</span>
+            <span>Suchalgorithmen</span>
           </button>
         </div>
 
@@ -389,7 +421,7 @@ export function DevConsole({
           </div>
         </>
       ) : (
-        <PathfindingLab theme={theme} autoRunSignal={autoRunSignal} />
+        <PathfindingLab theme={theme} autoRunRequest={autoRunRequest} />
       )}
     </div>
   );

@@ -2,7 +2,36 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Play, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
 import type { Theme } from '../hooks/useTheme';
 
-type AlgoKind = 'astar' | 'dijkstra' | 'bfs';
+export type AlgoKind = 'astar' | 'dijkstra' | 'bfs' | 'dfs' | 'greedy' | 'bibfs';
+
+export const ALGO_META: Record<AlgoKind, { label: string; description: string }> = {
+  astar: {
+    label: 'A*',
+    description: 'f(n) = g(n) + h(n) (Manhattan) · optimal & zielgerichtet',
+  },
+  dijkstra: {
+    label: 'Dijkstra',
+    description: 'f(n) = g(n) · gleichmäßige Expansion, garantiert optimal',
+  },
+  bfs: {
+    label: 'BFS',
+    description: 'Breitensuche (FIFO-Queue) · schichtweise, optimal',
+  },
+  dfs: {
+    label: 'DFS',
+    description: 'Tiefensuche (LIFO-Stack) · erkundet tief, nicht optimal',
+  },
+  greedy: {
+    label: 'Greedy',
+    description: 'Best-First f(n) = h(n) · sehr schnell, nicht immer optimal',
+  },
+  bibfs: {
+    label: 'Bi-BFS',
+    description: 'Bidirektionale Breitensuche (Start ↔ Ziel) · optimal',
+  },
+};
+
+const ALGO_ORDER: AlgoKind[] = ['astar', 'dijkstra', 'bfs', 'dfs', 'greedy', 'bibfs'];
 
 interface Point {
   r: number;
@@ -17,6 +46,11 @@ const CELL_SIZE = 24;
 
 function keyOf(p: Point): string {
   return `${p.r},${p.c}`;
+}
+
+function parseKey(key: string): Point {
+  const [r, c] = key.split(',').map(Number);
+  return { r, c };
 }
 
 function isSpecial(r: number, c: number): boolean {
@@ -57,32 +91,150 @@ function createRandomWalls(): Set<string> {
 function runPathfinding(algo: AlgoKind, walls: Set<string>) {
   const dirs: Point[] = [
     { r: -1, c: 0 },
+    { r: 0, c: 1 },
     { r: 1, c: 0 },
     { r: 0, c: -1 },
-    { r: 0, c: 1 },
   ];
   const heuristic = (a: Point, b: Point) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
 
   const startKey = keyOf(START);
   const goalKey = keyOf(GOAL);
+  const visitedOrder: string[] = [];
+
+  if (algo === 'bibfs') {
+    const openStart: string[] = [startKey];
+    const openGoal: string[] = [goalKey];
+    const visStart = new Set<string>([startKey]);
+    const visGoal = new Set<string>([goalKey]);
+    const parentStart = new Map<string, string>();
+    const parentGoal = new Map<string, string>();
+
+    let meetKey: string | null = null;
+    let expandFromStart = true;
+
+    while (openStart.length > 0 && openGoal.length > 0 && !meetKey) {
+      const queue = expandFromStart ? openStart : openGoal;
+      const ownVis = expandFromStart ? visStart : visGoal;
+      const otherVis = expandFromStart ? visGoal : visStart;
+      const ownParent = expandFromStart ? parentStart : parentGoal;
+
+      const curKey = queue.shift()!;
+      const cur = parseKey(curKey);
+
+      for (const d of dirs) {
+        const nr = cur.r + d.r;
+        const nc = cur.c + d.c;
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        const nKey = `${nr},${nc}`;
+        if (walls.has(nKey) || ownVis.has(nKey)) continue;
+
+        ownParent.set(nKey, curKey);
+        if (otherVis.has(nKey)) {
+          meetKey = nKey;
+          break;
+        }
+        ownVis.add(nKey);
+        queue.push(nKey);
+        if (nKey !== startKey && nKey !== goalKey) {
+          visitedOrder.push(nKey);
+        }
+      }
+
+      expandFromStart = !expandFromStart;
+    }
+
+    const path: string[] = [];
+    if (meetKey) {
+      const left: string[] = [];
+      let cur: string | undefined = meetKey;
+      while (cur && cur !== startKey) {
+        left.push(cur);
+        cur = parentStart.get(cur);
+      }
+      left.reverse();
+
+      const right: string[] = [];
+      cur = parentGoal.get(meetKey);
+      while (cur && cur !== goalKey) {
+        right.push(cur);
+        cur = parentGoal.get(cur);
+      }
+
+      for (const k of [...left, ...right]) {
+        if (k !== startKey && k !== goalKey) path.push(k);
+      }
+    }
+
+    return { visitedOrder, path, found: meetKey !== null };
+  }
+
+  if (algo === 'dfs') {
+    const stack: string[] = [startKey];
+    const discovered = new Set<string>([startKey]);
+    const cameFrom = new Map<string, string>();
+    const dfsDirs: Point[] = [
+      { r: 0, c: -1 },
+      { r: 1, c: 0 },
+      { r: 0, c: 1 },
+      { r: -1, c: 0 },
+    ];
+    let found = false;
+
+    while (stack.length > 0) {
+      const curKey = stack.pop()!;
+      if (curKey !== startKey && curKey !== goalKey) {
+        visitedOrder.push(curKey);
+      }
+      if (curKey === goalKey) {
+        found = true;
+        break;
+      }
+      const cur = parseKey(curKey);
+      for (const d of dfsDirs) {
+        const nr = cur.r + d.r;
+        const nc = cur.c + d.c;
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        const nKey = `${nr},${nc}`;
+        if (walls.has(nKey) || discovered.has(nKey)) continue;
+        discovered.add(nKey);
+        cameFrom.set(nKey, curKey);
+        stack.push(nKey);
+      }
+    }
+
+    const path: string[] = [];
+    if (found) {
+      let cur: string | undefined = goalKey;
+      while (cur && cur !== startKey) {
+        if (cur !== goalKey) path.push(cur);
+        cur = cameFrom.get(cur);
+      }
+      path.reverse();
+    }
+
+    return { visitedOrder, path, found };
+  }
+
   const gScore = new Map<string, number>([[startKey, 0]]);
   const cameFrom = new Map<string, string>();
-  const visitedOrder: string[] = [];
   const closed = new Set<string>();
 
   interface Node {
     p: Point;
     key: string;
     g: number;
+    h: number;
     f: number;
   }
 
+  const startH = heuristic(START, GOAL);
   const open: Node[] = [
     {
       p: START,
       key: startKey,
       g: 0,
-      f: algo === 'astar' ? heuristic(START, GOAL) : 0,
+      h: startH,
+      f: algo === 'astar' || algo === 'greedy' ? startH : 0,
     },
   ];
   const inOpen = new Set<string>([startKey]);
@@ -96,7 +248,12 @@ function runPathfinding(algo: AlgoKind, walls: Set<string>) {
     } else {
       let bestIdx = 0;
       for (let i = 1; i < open.length; i++) {
-        if (open[i].f < open[bestIdx].f) bestIdx = i;
+        if (
+          open[i].f < open[bestIdx].f ||
+          (algo === 'astar' && open[i].f === open[bestIdx].f && open[i].h < open[bestIdx].h)
+        ) {
+          bestIdx = i;
+        }
       }
       current = open.splice(bestIdx, 1)[0];
     }
@@ -125,10 +282,15 @@ function runPathfinding(algo: AlgoKind, walls: Set<string>) {
       if (prevG === undefined || tentativeG < prevG) {
         cameFrom.set(nKey, current.key);
         gScore.set(nKey, tentativeG);
-        const h = algo === 'astar' ? heuristic({ r: nr, c: nc }, GOAL) : 0;
-        const f = algo === 'bfs' ? tentativeG : tentativeG + h;
+        const h = heuristic({ r: nr, c: nc }, GOAL);
+        const f =
+          algo === 'astar'
+            ? tentativeG + h
+            : algo === 'greedy'
+              ? h
+              : tentativeG;
         if (!inOpen.has(nKey)) {
-          open.push({ p: { r: nr, c: nc }, key: nKey, g: tentativeG, f });
+          open.push({ p: { r: nr, c: nc }, key: nKey, g: tentativeG, h, f });
           inOpen.add(nKey);
         }
       }
@@ -148,12 +310,17 @@ function runPathfinding(algo: AlgoKind, walls: Set<string>) {
   return { visitedOrder, path, found };
 }
 
-interface PathfindingLabProps {
-  theme: Theme;
-  autoRunSignal: number;
+export interface AutoRunRequest {
+  id: number;
+  algo: AlgoKind;
 }
 
-export function PathfindingLab({ theme, autoRunSignal }: PathfindingLabProps) {
+interface PathfindingLabProps {
+  theme: Theme;
+  autoRunRequest: AutoRunRequest | null;
+}
+
+export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
   const [algo, setAlgo] = useState<AlgoKind>('astar');
   const [walls, setWalls] = useState<Set<string>>(() => createInitialWalls());
   const [visited, setVisited] = useState<Set<string>>(() => new Set());
@@ -167,7 +334,7 @@ export function PathfindingLab({ theme, autoRunSignal }: PathfindingLabProps) {
   const timerRef = useRef<number | null>(null);
   const isDrawingRef = useRef<boolean>(false);
   const drawModeRef = useRef<'add' | 'remove'>('add');
-  const lastAutoSignalRef = useRef<number>(0);
+  const lastAutoIdRef = useRef<number>(0);
 
   const stopAnimation = useCallback(() => {
     if (timerRef.current !== null) {
@@ -237,14 +404,14 @@ export function PathfindingLab({ theme, autoRunSignal }: PathfindingLabProps) {
   );
 
   useEffect(() => {
-    if (autoRunSignal > 0 && autoRunSignal !== lastAutoSignalRef.current) {
-      lastAutoSignalRef.current = autoRunSignal;
+    if (autoRunRequest && autoRunRequest.id > 0 && autoRunRequest.id !== lastAutoIdRef.current) {
+      lastAutoIdRef.current = autoRunRequest.id;
       const freshWalls = createInitialWalls();
       setWalls(freshWalls);
-      setAlgo('astar');
-      handleStart(freshWalls, 'astar');
+      setAlgo(autoRunRequest.algo);
+      handleStart(freshWalls, autoRunRequest.algo);
     }
-  }, [autoRunSignal, handleStart]);
+  }, [autoRunRequest, handleStart]);
 
   useEffect(() => {
     return () => stopAnimation();
@@ -381,23 +548,17 @@ export function PathfindingLab({ theme, autoRunSignal }: PathfindingLabProps) {
     <div className="algo-body">
       <div className="algo-toolbar">
         <div className="algo-group" role="group" aria-label="Algorithmus wählen">
-          {(
-            [
-              { id: 'astar', label: 'A*' },
-              { id: 'dijkstra', label: 'Dijkstra' },
-              { id: 'bfs', label: 'BFS' },
-            ] as const
-          ).map((item) => (
+          {ALGO_ORDER.map((id) => (
             <button
-              key={item.id}
+              key={id}
               type="button"
-              className={`algo-pill ${algo === item.id ? 'active' : ''}`}
+              className={`algo-pill ${algo === id ? 'active' : ''}`}
               onClick={() => {
-                setAlgo(item.id);
+                setAlgo(id);
                 clearTrace();
               }}
             >
-              {item.label}
+              {ALGO_META[id].label}
             </button>
           ))}
         </div>
@@ -447,6 +608,8 @@ export function PathfindingLab({ theme, autoRunSignal }: PathfindingLabProps) {
         </div>
       </div>
 
+      <p className="algo-caption">{ALGO_META[algo].description}</p>
+
       <div className="algo-canvas-wrap">
         <canvas
           ref={canvasRef}
@@ -478,7 +641,7 @@ export function PathfindingLab({ theme, autoRunSignal }: PathfindingLabProps) {
           </span>
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: 'var(--canvas-path)' }} />
-            Kürzester Pfad
+            Pfad
           </span>
         </div>
       </div>
