@@ -904,7 +904,7 @@ pre,
   font-size: 0.94rem;
 }
 
-.modal-list li + li {
+.modal-list li+li {
   margin-top: 6px;
 }
 
@@ -935,7 +935,7 @@ pre,
   align-items: start;
 }
 
-.cv-block + .cv-block {
+.cv-block+.cv-block {
   margin-top: 34px;
 }
 
@@ -1027,7 +1027,7 @@ pre,
   color: var(--text-muted);
 }
 
-.timeline-list li + li {
+.timeline-list li+li {
   margin-top: 4px;
 }
 
@@ -1084,7 +1084,7 @@ pre,
   padding: 20px;
 }
 
-.sidebar-card + .sidebar-card {
+.sidebar-card+.sidebar-card {
   margin-top: 20px;
 }
 
@@ -1354,6 +1354,7 @@ pre,
 }
 
 @media (max-width: 768px) {
+
   .nav-links,
   .cmd-btn {
     display: none;
@@ -1408,6 +1409,7 @@ pre,
 
 /* Print (Lebenslauf drucken / PDF) */
 @media print {
+
   :root,
   [data-theme='dark'],
   [data-theme='light'] {
@@ -1419,8 +1421,8 @@ pre,
     --text: #09090b;
     --text-muted: #3f3f46;
     --text-soft: #52525b;
-    --accent: #1d4ed8;
-    --accent-soft: #eff6ff;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
   }
 
   body {
