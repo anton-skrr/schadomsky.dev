@@ -210,6 +210,9 @@ export function DevConsole({
           match.summary,
           '',
           `Stack: ${match.techStack.join(', ')}`,
+          ...(match.collaborators && match.collaborators.length
+            ? [`Mitwirkende: ${match.collaborators.join(', ')}`]
+            : []),
           ...(match.links.length
             ? [`Links: ${match.links.map((l) => `${l.label}: ${l.url}`).join(' | ')}`]
             : []),

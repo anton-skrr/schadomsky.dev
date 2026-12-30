@@ -95,6 +95,19 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           ))}
         </div>
 
+        {project.collaborators && project.collaborators.length > 0 && (
+          <>
+            <div className="modal-section-label">Mitwirkende</div>
+            <div className="tech-tags" style={{ marginBottom: 0 }}>
+              {project.collaborators.map((person) => (
+                <span key={person} className="tech-tag">
+                  {person}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+
         {project.links.length > 0 && (
           <div className="modal-links">
             {project.links.map((link) => (

@@ -24,6 +24,7 @@ export interface Project {
   featured: boolean;
   imageUrl?: string;
   imageAlt?: string;
+  collaborators?: string[];
   summary: string;
   highlights: string[];
   architecture: string;
@@ -122,6 +123,7 @@ export const projects: Project[] = [
       'CoreLocation',
       'Docker',
     ],
+    collaborators: ['Simon Wenzel', 'Luca Bunse'],
     links: [],
   },
   {
@@ -172,6 +174,14 @@ export const projects: Project[] = [
     architecture:
       'Datengetriebene Web-App mit aufbereiteten Parkraumdaten, Vorhersagemodellen nach Zeitfenster und Parkhaus sowie einer schlichten Oberfläche für Autofahrer.',
     techStack: ['Python', 'Machine Learning', 'Data Science', 'Web'],
+    collaborators: [
+      'Lennart Baur',
+      'Errikos Kontogiannis',
+      'Finn Krummel',
+      'Louis Kramer',
+      'Joshua Römmich',
+      'Simon Wenzel',
+    ],
     links: [
       {
         label: 'Uni Paderborn',
@@ -236,27 +246,41 @@ export const projects: Project[] = [
     architecture:
       'Java-11-Multi-Module-Maven-Projekt, das die Spielsteuerung strikt von Teilnehmer-Engines trennt, sodass verschiedene KI-Strategien austauschbar gegeneinander spielen können.',
     techStack: ['Java 11', 'Maven', 'Multi-Module', 'Game AI', 'GitLab'],
+    collaborators: [
+      'Joshua-Joel Römmich',
+      'Simon Wenzel',
+      'Alexander Thüte',
+      'Tobias Tappe',
+      'Eugen Shulimov',
+      'Luise Hennigs',
+      'Luca Bunse',
+      'Torben Wippermann',
+      'Annika Seliger',
+      'Jonas Cicholas',
+      'Wilfried Moutcheu',
+    ],
     links: [],
   },
   {
     id: 'mindscape-vr',
     slug: 'mindscape-vr',
     title: 'MindScapeVR',
-    tagline: 'VR-Szene in Unity mit prozeduralem Terrain-Painting',
+    tagline: 'VR-Entspannungs-App in Unity (Meditation, Tai Chi & Angeln)',
     category: 'Games & 3D/VR',
-    source: 'Eigenprojekt',
-    year: '2025',
+    source: 'Uni Paderborn',
+    year: '2024/2025',
     featured: false,
     summary:
-      'Ein kleineres VR-Experiment in Unity mit XR Interaction Toolkit, prozedural bemaltem Gelände und ein paar interaktiven Objekten.',
+      'Im Kurs „Systematic Development of VR/AR Applications“ an der Uni Paderborn entstandene VR-Entspannungs-App in Unity — mit Meditation, Tai Chi, Angeln, kleinen Ballspielen und prozeduralem Terrain-Painting.',
     highlights: [
+      'Mehrere interaktive VR-Szenen: Hub, Meditation, Tai Chi, Angeln, Ballspiele und ein Radio-Easter-Egg',
       'Regelbasiertes Terrain-Painting über Modifier-Stacks (Steigung, Höhe, Noise, Krümmung)',
-      'VR-Ray-Interaktionen, Gaze-Callouts und ein interaktives Radio-Easter-Egg',
-      'Custom Shader Graph Assets und XR-Szenen-Setup',
+      'XR Interaction Toolkit, Ray-/Gaze-Interaktionen und Custom Shader Graph Assets',
     ],
     architecture:
-      'Unity-XR-Aufbau mit modularem Modifier-Stack für Terrain-Layer sowie Interaktionsskripten für Ray- und Blicksteuerung.',
+      'Unity-XR-Aufbau mit mehreren Szenen, modularem Modifier-Stack für Terrain-Layer sowie Interaktionsskripten für Ray- und Blicksteuerung.',
     techStack: ['Unity', 'C#', 'XR Interaction Toolkit', 'Shader Graph', 'VR'],
+    collaborators: ['Hans Simon Ringwald', 'Jonas Michael Cicholas'],
     links: [],
   },
   {

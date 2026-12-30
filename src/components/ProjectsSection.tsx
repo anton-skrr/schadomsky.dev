@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, ExternalLink, Github } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github, Users } from 'lucide-react';
 import {
   projectCategories,
   projects,
@@ -102,6 +102,18 @@ export function ProjectsSection() {
                     ))}
                     {extraCount > 0 && <span className="tech-tag">+{extraCount}</span>}
                   </div>
+
+                  {project.collaborators && project.collaborators.length > 0 && (
+                    <div className="project-collaborators">
+                      <Users size={13} aria-hidden="true" />
+                      <span>
+                        Mit{' '}
+                        {project.collaborators.length <= 3
+                          ? project.collaborators.join(', ')
+                          : `${project.collaborators.slice(0, 3).join(', ')} +${project.collaborators.length - 3} weitere`}
+                      </span>
+                    </div>
+                  )}
 
                   <div className="project-footer no-print">
                     <div className="project-links">
