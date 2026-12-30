@@ -335,12 +335,6 @@ export function DevConsole({
   return (
     <div className="console-window no-print" aria-label="Interaktive Entwicklerkonsole">
       <div className="console-titlebar">
-        <div className="window-dots" aria-hidden="true">
-          <span className="window-dot red" />
-          <span className="window-dot yellow" />
-          <span className="window-dot green" />
-        </div>
-
         <div className="console-tabs" role="tablist" aria-label="Konsole Modus">
           <button
             type="button"

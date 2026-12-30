@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownRight, FileText, MapPin } from 'lucide-react';
+import { ArrowDownRight, FileText, Github, Mail, MapPin } from 'lucide-react';
 import { profile } from '../data/profile';
 import type { Theme } from '../hooks/useTheme';
 import { DevConsole } from './DevConsole';
@@ -32,11 +32,6 @@ export function Hero({ theme, onSetTheme, onToggleTheme, focusSignal }: HeroProp
                   onError={() => setImgFailed(true)}
                 />
               )}
-              <span
-                className="status-dot"
-                title={profile.availability}
-                aria-hidden="true"
-              />
             </div>
 
             <div>
@@ -49,27 +44,34 @@ export function Hero({ theme, onSetTheme, onToggleTheme, focusSignal }: HeroProp
           </div>
 
           <h1 className="hero-title">{profile.name}</h1>
-          <p className="hero-subtitle">// {profile.role}</p>
+          <p className="hero-subtitle">{profile.role}</p>
           <p className="hero-summary">{profile.summary}</p>
 
           <div className="hero-actions no-print">
             <a href="#projects" className="btn btn-primary">
-              <span>Projekte entdecken</span>
+              <span>Projekte ansehen</span>
               <ArrowDownRight size={16} aria-hidden="true" />
             </a>
             <a href="#cv" className="btn btn-secondary">
               <FileText size={16} aria-hidden="true" />
-              <span>Lebenslauf ansehen</span>
+              <span>Lebenslauf</span>
             </a>
           </div>
 
-          <div className="hero-metrics">
-            {profile.heroMetrics.map((metric) => (
-              <div key={metric.label}>
-                <div className="metric-value">{metric.value}</div>
-                <div className="metric-label">{metric.label}</div>
-              </div>
-            ))}
+          <div className="hero-quicklinks no-print">
+            <a
+              href={profile.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-quicklink"
+            >
+              <Github size={15} aria-hidden="true" />
+              <span>github.com/{profile.githubHandle}</span>
+            </a>
+            <a href={`mailto:${profile.email}`} className="hero-quicklink">
+              <Mail size={15} aria-hidden="true" />
+              <span>{profile.email}</span>
+            </a>
           </div>
         </div>
 

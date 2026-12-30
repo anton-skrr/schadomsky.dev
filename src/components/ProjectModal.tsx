@@ -8,8 +8,8 @@ interface ProjectModalProps {
 }
 
 function sourceClass(source: Project['source']): string {
-  if (source === 'DEV') return 'dev';
-  if (source === 'Lebenslauf & Internet') return 'press';
+  if (source === 'Eigenprojekt') return 'own';
+  if (source === 'Projektkurs & Presse') return 'press';
   return 'uni';
 }
 
@@ -63,6 +63,14 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           {project.title}
         </h2>
         <p className="modal-subtitle">{project.tagline}</p>
+
+        {project.imageUrl && (
+          <img
+            src={project.imageUrl}
+            alt={project.imageAlt ?? project.title}
+            className="modal-preview"
+          />
+        )}
 
         <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.96rem' }}>
           {project.summary}

@@ -20,8 +20,6 @@ export interface ProfileData {
   universityUrl: string;
   avatarUrl: string;
   summary: string;
-  heroMetrics: { value: string; label: string }[];
-  availability: string;
 }
 
 export const profile: ProfileData = {
@@ -41,11 +39,5 @@ export const profile: ProfileData = {
   universityUrl: 'https://uni-paderborn.de/',
   avatarUrl: '/anton-avatar.jpg',
   summary:
-    'Leidenschaftlicher Informatikstudent und Tutor für Datenstrukturen & Algorithmen an der Universität Paderborn mit Praxiserfahrung in Bilddaten-Analyse & Python-Pipelines (dSPACE), Programmierlehre (Coding Giants) sowie eigenen Full-Stack-, Mobile-, Game- und KI-Projekten.',
-  heroMetrics: [
-    { value: '9', label: 'Projekte' },
-    { value: 'iOS · Android · 3D · Web', label: 'Plattformen' },
-    { value: '2+ Jahre', label: 'Werkstudent' },
-  ],
-  availability: 'Offen für spannende Projekte & Austausch',
+    'Ich studiere Informatik im Bachelor an der Universität Paderborn und betreue dort aktuell eine Übungsgruppe in Datenstrukturen und Algorithmen. Vorher war ich als Werkstudent bei dSPACE (Bilddaten & Python-Pipelines) und Coding Giants. Neben dem Studium baue ich vor allem Mobile-Apps und kleine 3D-Spiele — von Flutter und SwiftUI bis Unity und Godot.',
 };

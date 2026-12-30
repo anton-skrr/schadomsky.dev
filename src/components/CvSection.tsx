@@ -25,11 +25,9 @@ export function CvSection() {
       <div className="container">
         <div className="section-header">
           <div>
-            <div className="section-kicker">02 // Lebenslauf</div>
-            <h2 className="section-title">Berufserfahrung, Bildung &amp; Kompetenzen</h2>
+            <h2 className="section-title">Lebenslauf</h2>
             <p className="section-desc">
-              Überblick über meine bisherigen Stationen in Softwareentwicklung,
-              Bilddaten-Analyse und Lehre sowie mein Informatikstudium in Paderborn.
+              Bisherige Stationen, Studium und Sprachkenntnisse.
             </p>
           </div>
 

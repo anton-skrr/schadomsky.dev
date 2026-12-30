@@ -23,20 +23,18 @@ export function ContactFooter() {
         <div className="container">
           <div className="section-header" style={{ marginBottom: 24 }}>
             <div>
-              <div className="section-kicker">04 // Kontakt</div>
-              <h2 className="section-title">Lass uns sprechen</h2>
+              <h2 className="section-title">Kontakt</h2>
             </div>
           </div>
 
           <div className="contact-card">
             <div>
               <h3 style={{ margin: '0 0 10px', fontSize: '1.25rem' }}>
-                Interesse an einer Zusammenarbeit oder einem Austausch?
+                Schreib mir einfach
               </h3>
               <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.96rem' }}>
-                Ob Softwareprojekt, Werkstudentenstelle, Forschungsarbeit oder Feedback
-                zu einem meiner Projekte — schreib mir einfach direkt per E-Mail oder
-                schau auf GitHub vorbei.
+                Fragen zu einem Projekt, Werkstudentenstelle oder einfach Austausch zu
+                Code und Ideen? Am schnellsten erreichst du mich per Mail.
               </p>
             </div>
 

@@ -20,11 +20,9 @@ export function SkillsSection() {
       <div className="container">
         <div className="section-header">
           <div>
-            <div className="section-kicker">03 // Tech-Stack</div>
-            <h2 className="section-title">Technologien &amp; Werkzeuge</h2>
+            <h2 className="section-title">Tech-Stack</h2>
             <p className="section-desc">
-              Technologien, mit denen ich in Studium, Werkstudententätigkeiten und
-              eigenen Entwicklungsprojekten regelmäßig arbeite.
+              Sprachen und Tools, mit denen ich regelmäßig arbeite.
             </p>
           </div>
         </div>

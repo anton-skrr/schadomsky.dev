@@ -9,8 +9,8 @@ import {
 import { ProjectModal } from './ProjectModal';
 
 function sourceClass(source: Project['source']): string {
-  if (source === 'DEV') return 'dev';
-  if (source === 'Lebenslauf & Internet') return 'press';
+  if (source === 'Eigenprojekt') return 'own';
+  if (source === 'Projektkurs & Presse') return 'press';
   return 'uni';
 }
 
@@ -28,16 +28,20 @@ export function ProjectsSection() {
       <div className="container">
         <div className="section-header">
           <div>
-            <div className="section-kicker">01 // Projekte</div>
-            <h2 className="section-title">Ausgewählte Software- &amp; Uni-Projekte</h2>
+            <h2 className="section-title">Projekte</h2>
             <p className="section-desc">
-              Von nativen Mobile-Apps über 3D-Spiele in Unity &amp; Godot bis hin zu
-              KI-Anwendungen aus Lebenslauf, DEV-Workspace und Universität Paderborn.
+              Apps, Spiele und Uni-Projekte, an denen ich in den letzten Jahren gebaut
+              habe.
             </p>
           </div>
         </div>
 
-        <div className="filter-bar no-print" style={{ marginBottom: 26 }} role="tablist" aria-label="Projekte filtern">
+        <div
+          className="filter-bar no-print"
+          style={{ marginBottom: 26 }}
+          role="tablist"
+          aria-label="Projekte filtern"
+        >
           {projectCategories.map((cat) => (
             <button
               key={cat}
@@ -62,54 +66,72 @@ export function ProjectsSection() {
 
             return (
               <article key={project.id} className="project-card">
-                <div className="project-meta">
-                  <span className={`source-badge ${sourceClass(project.source)}`}>
-                    {project.source}
-                  </span>
-                  <span className="project-year">{project.year}</span>
-                </div>
-
-                <h3 className="project-title">{project.title}</h3>
-                <p className="project-tagline">{project.tagline}</p>
-                <p className="project-summary">{project.summary}</p>
-
-                <div className="tech-tags">
-                  {shownTags.map((tag) => (
-                    <span key={tag} className="tech-tag">
-                      {tag}
-                    </span>
-                  ))}
-                  {extraCount > 0 && <span className="tech-tag">+{extraCount}</span>}
-                </div>
-
-                <div className="project-footer no-print">
-                  <div className="project-links">
-                    {project.links.slice(0, 2).map((link) => (
-                      <a
-                        key={link.url}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ext-link"
-                      >
-                        {link.type === 'github' ? (
-                          <Github size={14} aria-hidden="true" />
-                        ) : (
-                          <ExternalLink size={13} aria-hidden="true" />
-                        )}
-                        <span>{link.label}</span>
-                      </a>
-                    ))}
-                  </div>
-
+                {project.imageUrl && (
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="project-thumb-btn no-print"
                     onClick={() => setActiveProject(project)}
+                    aria-label={`Details zu ${project.title} öffnen`}
                   >
-                    <span>Details</span>
-                    <ArrowUpRight size={14} aria-hidden="true" />
+                    <img
+                      src={project.imageUrl}
+                      alt={project.imageAlt ?? project.title}
+                      className="project-thumb"
+                      loading="lazy"
+                    />
                   </button>
+                )}
+
+                <div className="project-body">
+                  <div className="project-meta">
+                    <span className={`source-badge ${sourceClass(project.source)}`}>
+                      {project.source}
+                    </span>
+                    <span className="project-year">{project.year}</span>
+                  </div>
+
+                  <h3 className="project-title">{project.title}</h3>
+                  <p className="project-tagline">{project.tagline}</p>
+                  <p className="project-summary">{project.summary}</p>
+
+                  <div className="tech-tags">
+                    {shownTags.map((tag) => (
+                      <span key={tag} className="tech-tag">
+                        {tag}
+                      </span>
+                    ))}
+                    {extraCount > 0 && <span className="tech-tag">+{extraCount}</span>}
+                  </div>
+
+                  <div className="project-footer no-print">
+                    <div className="project-links">
+                      {project.links.slice(0, 2).map((link) => (
+                        <a
+                          key={link.url}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ext-link"
+                        >
+                          {link.type === 'github' ? (
+                            <Github size={14} aria-hidden="true" />
+                          ) : (
+                            <ExternalLink size={13} aria-hidden="true" />
+                          )}
+                          <span>{link.label}</span>
+                        </a>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setActiveProject(project)}
+                    >
+                      <span>Details</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </article>
             );
