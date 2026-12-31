@@ -56,11 +56,11 @@ export const projects: Project[] = [
     year: '2026',
     featured: true,
     summary:
-      'Meine Geografie-Spieleplattform für iOS, Android und Web (Testversion 0.2.0). Läuft offline auf gebündelten Vektorkarten mit eigener Pure-Dart-Engine sowie online über einen eigenen Server mit Räumen, Rangliste und Schulmodus.',
+      'Geografie-Spieleplattform für iOS, Android und Web (Testversion 0.2.0). Läuft offline auf gebündelten Vektorkarten mit eigener Pure-Dart-Engine sowie online über einen eigenen Server mit Räumen, Rangliste und Schulmodus.',
     highlights: [
       'Monorepo aus `geoverse_engine` (Pure Dart), `geoverse_server` (Online-Räume, Rangliste, Schulmodus & Web-Auslieferung) und Flutter-App in 5 Sprachen (DE, EN, FR, ES, RU)',
       'Street-Modus (272 Startpunkte in 39 Ländern) und Online-Hide-&-Seek in 3D-Stadtmodellen mit 360°-Bildern (Strasbourg, Lyon, Nantes, Grenoble, Tours), Papierflieger-Mechanik & Zuschauermodus',
-      '3D-Globus mit Themenkarten (u. a. Klimazonen, Lebenserwartung, Einkommen), ausführlichen Länderseiten (Sprachen, Währung, Wirtschaft, Klima) sowie Profilen mit Sync-Code ohne E-Mail/Passwort',
+      '3D-Globus mit Themenkarten, 8 Lehrplan-Themen im Schulmodus, Lernlektionen mit Spaced Repetition, ausführlichen Länderseiten sowie Profilen mit Sync-Code (und optionalem Google-/Apple-Login im Web)',
       'Zahlreiche Modi von `TerraTrace` und `TerraDivide` bis `BorderQuest`, `RouteCraft`, `FlagForge`, `Population Pro`, `Atlas Puzzle` und `FlightPath` — inkl. Docker-Deployment unter `deploy/`',
     ],
     architecture:
@@ -74,6 +74,11 @@ export const projects: Project[] = [
       'iOS',
       'Android',
       'Web',
+    ],
+    collaborators: [
+      { name: 'Simon Felix Wenzel' },
+      { name: 'Luca Bunse' },
+      { name: 'Hans Simon Ringwald' },
     ],
     links: [],
   },
