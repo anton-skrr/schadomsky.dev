@@ -50,21 +50,21 @@ export const projects: Project[] = [
     id: 'geoverse',
     slug: 'geoverse',
     title: 'GEOVERSE',
-    tagline: 'Geografie-Spiel mit 3D-Globus, Panorama-Modus und Atlas',
+    tagline: 'Geografie-Plattform mit 3D-Globus, 360°-Straßenmodus & Hide and Seek',
     category: 'Mobile & Apps',
     source: 'Eigenprojekt',
     year: '2026',
     featured: true,
     summary:
-      'Meine Geografie-Spieleplattform für iOS, Android und Web. Läuft offline auf gebündelten Vektorkarten mit einer eigenen Pure-Dart-Engine und einem interaktiven 3D-Orbit-Globus.',
+      'Meine Geografie-Spieleplattform für iOS, Android und Web (Testversion 0.2.0). Läuft offline auf gebündelten Vektorkarten mit eigener Pure-Dart-Engine sowie online über einen eigenen Server mit Räumen, Rangliste und Schulmodus.',
     highlights: [
-      'Entkoppelte Dart-Engine (`geoverse_engine`, 117 Unit-Tests), eigener `geoverse_server` für Online-Räume & Schulmodus und Flutter-App in 4 Sprachen (154 App-Tests)',
-      'TerraTrace: Panorama-Modus mit 265 Orten in 91 Ländern (Wikimedia Commons & Panoramax) in 8 Varianten wie Classic, No Move, NMPZ und Country Streak',
-      'TerraDivide für 162 Länder mit Zufallsausschnitten, Insel-Logik und Satellitenbild-Pipeline (`bake_ground.py`) plus Atlas (25 Kategorien, 132 Wahrzeichen, deutsche & US-Bundesstaaten)',
-      '10 Spielmodi komplett offline spielbar dank eigener Python-Pipeline für Geodaten und Globus-Texturen (`bake_orbit.py`)',
+      'Monorepo aus `geoverse_engine` (Pure Dart), `geoverse_server` (Online-Räume, Rangliste, Schulmodus & Web-Auslieferung) und Flutter-App in 5 Sprachen (DE, EN, FR, ES, RU)',
+      'Street-Modus (272 Startpunkte in 39 Ländern) und Online-Hide-&-Seek in 3D-Stadtmodellen mit 360°-Bildern (Strasbourg, Lyon, Nantes, Grenoble, Tours), Papierflieger-Mechanik & Zuschauermodus',
+      '3D-Globus mit Themenkarten (u. a. Klimazonen, Lebenserwartung, Einkommen), ausführlichen Länderseiten (Sprachen, Währung, Wirtschaft, Klima) sowie Profilen mit Sync-Code ohne E-Mail/Passwort',
+      'Zahlreiche Modi von `TerraTrace` und `TerraDivide` bis `BorderQuest`, `RouteCraft`, `FlagForge`, `Population Pro`, `Atlas Puzzle` und `FlightPath` — inkl. Docker-Deployment unter `deploy/`',
     ],
     architecture:
-      'Monorepo aus `packages/geoverse_engine` (Regeln, Scoring, Progression), `packages/geoverse_server` (Online-Räume & Web-Auslieferung), `app/` (Flutter-UI, Vektorkarten, Orbit-Globus, i18n) und Python-Pipelines unter `tools/`.',
+      'Monorepo aus `packages/geoverse_engine` (Regeln, Scoring, Progression), `packages/geoverse_server` (Online-Räume, Ranking, Unterricht & Web-Auslieferung), `app/` (Flutter-UI, Vektorkarten, Orbit-Globus, i18n), Python-Pipelines unter `tools/` und Docker-Setup unter `deploy/`.',
     techStack: [
       'Flutter',
       'Dart',
