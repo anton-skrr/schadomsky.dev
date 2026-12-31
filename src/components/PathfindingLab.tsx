@@ -1,318 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Play, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
+import { BarChart3, Grid3x3, Play, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
+import {
+  ALGO_META,
+  ALGO_ORDER,
+  COLS,
+  DEFAULT_GOAL,
+  DEFAULT_START,
+  ROWS,
+  WEIGHT_COST,
+  benchmarkAllPathfinding,
+  createInitialWalls,
+  createInitialWeights,
+  createRandomWalls,
+  createRecursiveMaze,
+  keyOf,
+  runPathfinding,
+  type AlgoKind,
+  type BenchmarkRow,
+  type Point,
+} from '../algorithms/pathfinding';
 import type { Theme } from '../hooks/useTheme';
 
-export type AlgoKind = 'astar' | 'dijkstra' | 'bfs' | 'dfs' | 'greedy' | 'bibfs';
+export { ALGO_META, ALGO_ORDER, type AlgoKind };
 
-export const ALGO_META: Record<AlgoKind, { label: string; description: string }> = {
-  astar: {
-    label: 'A*',
-    description: 'f(n) = g(n) + h(n) (Manhattan) · optimal & zielgerichtet',
-  },
-  dijkstra: {
-    label: 'Dijkstra',
-    description: 'f(n) = g(n) · gleichmäßige Expansion, garantiert optimal',
-  },
-  bfs: {
-    label: 'BFS',
-    description: 'Breitensuche (FIFO-Queue) · schichtweise, optimal',
-  },
-  dfs: {
-    label: 'DFS',
-    description: 'Tiefensuche (LIFO-Stack) · erkundet tief, nicht optimal',
-  },
-  greedy: {
-    label: 'Greedy',
-    description: 'Best-First f(n) = h(n) · sehr schnell, nicht immer optimal',
-  },
-  bibfs: {
-    label: 'Bi-BFS',
-    description: 'Bidirektionale Breitensuche (Start ↔ Ziel) · optimal',
-  },
-};
-
-const ALGO_ORDER: AlgoKind[] = ['astar', 'dijkstra', 'bfs', 'dfs', 'greedy', 'bibfs'];
-
-interface Point {
-  r: number;
-  c: number;
-}
-
-const ROWS = 11;
-const COLS = 21;
-const START: Point = { r: 5, c: 2 };
-const GOAL: Point = { r: 5, c: 18 };
 const CELL_SIZE = 24;
-
-function keyOf(p: Point): string {
-  return `${p.r},${p.c}`;
-}
-
-function parseKey(key: string): Point {
-  const [r, c] = key.split(',').map(Number);
-  return { r, c };
-}
-
-function isSpecial(r: number, c: number): boolean {
-  return (r === START.r && c === START.c) || (r === GOAL.r && c === GOAL.c);
-}
-
-function createInitialWalls(): Set<string> {
-  const walls = new Set<string>();
-  const coords: [number, number][] = [
-    [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [7, 6],
-    [3, 10], [4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [9, 10],
-    [1, 14], [2, 14], [3, 14], [4, 14], [5, 14], [6, 14], [7, 14],
-    [8, 4], [9, 4],
-    [2, 12], [2, 13],
-    [8, 16], [7, 16], [6, 16],
-  ];
-  for (const [r, c] of coords) {
-    if (!isSpecial(r, c)) walls.add(`${r},${c}`);
-  }
-  return walls;
-}
-
-function createRandomWalls(): Set<string> {
-  const walls = new Set<string>();
-  for (let r = 0; r < ROWS; r++) {
-    for (let c = 0; c < COLS; c++) {
-      if (isSpecial(r, c)) continue;
-      if (Math.abs(c - START.c) <= 1 && Math.abs(r - START.r) <= 1) continue;
-      if (Math.abs(c - GOAL.c) <= 1 && Math.abs(r - GOAL.r) <= 1) continue;
-      if (Math.random() < 0.27) {
-        walls.add(`${r},${c}`);
-      }
-    }
-  }
-  return walls;
-}
-
-function runPathfinding(algo: AlgoKind, walls: Set<string>) {
-  const dirs: Point[] = [
-    { r: -1, c: 0 },
-    { r: 0, c: 1 },
-    { r: 1, c: 0 },
-    { r: 0, c: -1 },
-  ];
-  const heuristic = (a: Point, b: Point) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
-
-  const startKey = keyOf(START);
-  const goalKey = keyOf(GOAL);
-  const visitedOrder: string[] = [];
-
-  if (algo === 'bibfs') {
-    const openStart: string[] = [startKey];
-    const openGoal: string[] = [goalKey];
-    const visStart = new Set<string>([startKey]);
-    const visGoal = new Set<string>([goalKey]);
-    const parentStart = new Map<string, string>();
-    const parentGoal = new Map<string, string>();
-
-    let meetKey: string | null = null;
-    let expandFromStart = true;
-
-    while (openStart.length > 0 && openGoal.length > 0 && !meetKey) {
-      const queue = expandFromStart ? openStart : openGoal;
-      const ownVis = expandFromStart ? visStart : visGoal;
-      const otherVis = expandFromStart ? visGoal : visStart;
-      const ownParent = expandFromStart ? parentStart : parentGoal;
-
-      const curKey = queue.shift()!;
-      const cur = parseKey(curKey);
-
-      for (const d of dirs) {
-        const nr = cur.r + d.r;
-        const nc = cur.c + d.c;
-        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
-        const nKey = `${nr},${nc}`;
-        if (walls.has(nKey) || ownVis.has(nKey)) continue;
-
-        ownParent.set(nKey, curKey);
-        if (otherVis.has(nKey)) {
-          meetKey = nKey;
-          break;
-        }
-        ownVis.add(nKey);
-        queue.push(nKey);
-        if (nKey !== startKey && nKey !== goalKey) {
-          visitedOrder.push(nKey);
-        }
-      }
-
-      expandFromStart = !expandFromStart;
-    }
-
-    const path: string[] = [];
-    if (meetKey) {
-      const left: string[] = [];
-      let cur: string | undefined = meetKey;
-      while (cur && cur !== startKey) {
-        left.push(cur);
-        cur = parentStart.get(cur);
-      }
-      left.reverse();
-
-      const right: string[] = [];
-      cur = parentGoal.get(meetKey);
-      while (cur && cur !== goalKey) {
-        right.push(cur);
-        cur = parentGoal.get(cur);
-      }
-
-      for (const k of [...left, ...right]) {
-        if (k !== startKey && k !== goalKey) path.push(k);
-      }
-    }
-
-    return { visitedOrder, path, found: meetKey !== null };
-  }
-
-  if (algo === 'dfs') {
-    const stack: string[] = [startKey];
-    const discovered = new Set<string>([startKey]);
-    const cameFrom = new Map<string, string>();
-    const dfsDirs: Point[] = [
-      { r: 0, c: -1 },
-      { r: 1, c: 0 },
-      { r: 0, c: 1 },
-      { r: -1, c: 0 },
-    ];
-    let found = false;
-
-    while (stack.length > 0) {
-      const curKey = stack.pop()!;
-      if (curKey !== startKey && curKey !== goalKey) {
-        visitedOrder.push(curKey);
-      }
-      if (curKey === goalKey) {
-        found = true;
-        break;
-      }
-      const cur = parseKey(curKey);
-      for (const d of dfsDirs) {
-        const nr = cur.r + d.r;
-        const nc = cur.c + d.c;
-        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
-        const nKey = `${nr},${nc}`;
-        if (walls.has(nKey) || discovered.has(nKey)) continue;
-        discovered.add(nKey);
-        cameFrom.set(nKey, curKey);
-        stack.push(nKey);
-      }
-    }
-
-    const path: string[] = [];
-    if (found) {
-      let cur: string | undefined = goalKey;
-      while (cur && cur !== startKey) {
-        if (cur !== goalKey) path.push(cur);
-        cur = cameFrom.get(cur);
-      }
-      path.reverse();
-    }
-
-    return { visitedOrder, path, found };
-  }
-
-  const gScore = new Map<string, number>([[startKey, 0]]);
-  const cameFrom = new Map<string, string>();
-  const closed = new Set<string>();
-
-  interface Node {
-    p: Point;
-    key: string;
-    g: number;
-    h: number;
-    f: number;
-  }
-
-  const startH = heuristic(START, GOAL);
-  const open: Node[] = [
-    {
-      p: START,
-      key: startKey,
-      g: 0,
-      h: startH,
-      f: algo === 'astar' || algo === 'greedy' ? startH : 0,
-    },
-  ];
-  const inOpen = new Set<string>([startKey]);
-
-  let found = false;
-
-  while (open.length > 0) {
-    let current: Node;
-    if (algo === 'bfs') {
-      current = open.shift()!;
-    } else {
-      let bestIdx = 0;
-      for (let i = 1; i < open.length; i++) {
-        if (
-          open[i].f < open[bestIdx].f ||
-          (algo === 'astar' && open[i].f === open[bestIdx].f && open[i].h < open[bestIdx].h)
-        ) {
-          bestIdx = i;
-        }
-      }
-      current = open.splice(bestIdx, 1)[0];
-    }
-    inOpen.delete(current.key);
-
-    if (closed.has(current.key)) continue;
-    closed.add(current.key);
-    if (current.key !== startKey && current.key !== goalKey) {
-      visitedOrder.push(current.key);
-    }
-
-    if (current.key === goalKey) {
-      found = true;
-      break;
-    }
-
-    for (const d of dirs) {
-      const nr = current.p.r + d.r;
-      const nc = current.p.c + d.c;
-      if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
-      const nKey = `${nr},${nc}`;
-      if (walls.has(nKey) || closed.has(nKey)) continue;
-
-      const tentativeG = current.g + 1;
-      const prevG = gScore.get(nKey);
-      if (prevG === undefined || tentativeG < prevG) {
-        cameFrom.set(nKey, current.key);
-        gScore.set(nKey, tentativeG);
-        const h = heuristic({ r: nr, c: nc }, GOAL);
-        const f =
-          algo === 'astar'
-            ? tentativeG + h
-            : algo === 'greedy'
-              ? h
-              : tentativeG;
-        if (!inOpen.has(nKey)) {
-          open.push({ p: { r: nr, c: nc }, key: nKey, g: tentativeG, h, f });
-          inOpen.add(nKey);
-        }
-      }
-    }
-  }
-
-  const path: string[] = [];
-  if (found) {
-    let cur: string | undefined = goalKey;
-    while (cur && cur !== startKey) {
-      if (cur !== goalKey) path.push(cur);
-      cur = cameFrom.get(cur);
-    }
-    path.reverse();
-  }
-
-  return { visitedOrder, path, found };
-}
 
 export interface AutoRunRequest {
   id: number;
   algo: AlgoKind;
+  benchmark?: boolean;
 }
 
 interface PathfindingLabProps {
@@ -320,21 +36,39 @@ interface PathfindingLabProps {
   autoRunRequest: AutoRunRequest | null;
 }
 
+type SpeedMultiplier = 1 | 2 | 4;
+
 export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
   const [algo, setAlgo] = useState<AlgoKind>('astar');
-  const [walls, setWalls] = useState<Set<string>>(() => createInitialWalls());
+  const [start, setStart] = useState<Point>(DEFAULT_START);
+  const [goal, setGoal] = useState<Point>(DEFAULT_GOAL);
+  const [walls, setWalls] = useState<Set<string>>(() => createInitialWalls(DEFAULT_START, DEFAULT_GOAL));
+  const [weights, setWeights] = useState<Set<string>>(() => createInitialWeights(DEFAULT_START, DEFAULT_GOAL));
+  const [brushMode, setBrushMode] = useState<'wall' | 'weight'>('wall');
+  const [allowDiagonal, setAllowDiagonal] = useState(false);
+  const [speed, setSpeed] = useState<SpeedMultiplier>(1);
+
   const [visited, setVisited] = useState<Set<string>>(() => new Set());
   const [frontier, setFrontier] = useState<Set<string>>(() => new Set());
   const [path, setPath] = useState<Set<string>>(() => new Set());
   const [status, setStatus] = useState<'Bereit' | 'Läuft…' | 'Pfad gefunden' | 'Kein Pfad'>('Bereit');
   const [visitedCount, setVisitedCount] = useState(0);
-  const [pathLength, setPathLength] = useState(0);
+  const [pathSteps, setPathSteps] = useState(0);
+  const [pathCost, setPathCost] = useState(0);
+
+  const [showBenchmark, setShowBenchmark] = useState(false);
+  const [benchmarkRows, setBenchmarkRows] = useState<BenchmarkRow[]>([]);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const timerRef = useRef<number | null>(null);
-  const isDrawingRef = useRef<boolean>(false);
-  const drawModeRef = useRef<'add' | 'remove'>('add');
+  const dragModeRef = useRef<'none' | 'add' | 'remove' | 'start' | 'goal'>('none');
   const lastAutoIdRef = useRef<number>(0);
+
+  const isEndpoint = useCallback(
+    (r: number, c: number) =>
+      (r === start.r && c === start.c) || (r === goal.r && c === goal.c),
+    [goal.c, goal.r, start.c, start.r]
+  );
 
   const stopAnimation = useCallback(() => {
     if (timerRef.current !== null) {
@@ -349,32 +83,56 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
     setFrontier(new Set());
     setPath(new Set());
     setVisitedCount(0);
-    setPathLength(0);
+    setPathSteps(0);
+    setPathCost(0);
     setStatus('Bereit');
   }, [stopAnimation]);
 
   const handleStart = useCallback(
-    (overrideWalls?: Set<string>, overrideAlgo?: AlgoKind) => {
+    (opts?: {
+      walls?: Set<string>;
+      weights?: Set<string>;
+      algo?: AlgoKind;
+      start?: Point;
+      goal?: Point;
+      allowDiagonal?: boolean;
+      speed?: SpeedMultiplier;
+    }) => {
       stopAnimation();
-      const activeWalls = overrideWalls ?? walls;
-      const activeAlgo = overrideAlgo ?? algo;
-      const result = runPathfinding(activeAlgo, activeWalls);
+      const activeWalls = opts?.walls ?? walls;
+      const activeWeights = opts?.weights ?? weights;
+      const activeAlgo = opts?.algo ?? algo;
+      const activeStart = opts?.start ?? start;
+      const activeGoal = opts?.goal ?? goal;
+      const activeDiag = opts?.allowDiagonal ?? allowDiagonal;
+      const activeSpeed = opts?.speed ?? speed;
+
+      const result = runPathfinding(
+        activeAlgo,
+        activeWalls,
+        activeWeights,
+        activeStart,
+        activeGoal,
+        activeDiag
+      );
 
       setVisited(new Set());
       setFrontier(new Set());
       setPath(new Set());
       setVisitedCount(0);
-      setPathLength(0);
+      setPathSteps(0);
+      setPathCost(0);
       setStatus('Läuft…');
 
       let vIdx = 0;
       let pIdx = 0;
       const currentVisited = new Set<string>();
       const currentPath = new Set<string>();
+      const batch = activeSpeed === 1 ? 2 : activeSpeed === 2 ? 5 : 14;
+      const delay = activeSpeed === 4 ? 14 : 22;
 
       timerRef.current = window.setInterval(() => {
         if (vIdx < result.visitedOrder.length) {
-          const batch = 2;
           const nextFrontier = new Set<string>();
           for (let b = 0; b < batch && vIdx < result.visitedOrder.length; b++) {
             const k = result.visitedOrder[vIdx++];
@@ -386,38 +144,70 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
           setVisitedCount(currentVisited.size);
         } else if (result.found && pIdx < result.path.length) {
           setFrontier(new Set());
-          const k = result.path[pIdx++];
-          currentPath.add(k);
+          const pBatch = activeSpeed === 4 ? 3 : activeSpeed === 2 ? 2 : 1;
+          for (let b = 0; b < pBatch && pIdx < result.path.length; b++) {
+            currentPath.add(result.path[pIdx++]);
+          }
           setPath(new Set(currentPath));
-          setPathLength(currentPath.size + 1);
+          setPathSteps(currentPath.size + 1);
         } else {
           setFrontier(new Set());
           stopAnimation();
           setStatus(result.found ? 'Pfad gefunden' : 'Kein Pfad');
-          if (result.found && result.path.length === 0) {
-            setPathLength(1);
+          if (result.found) {
+            setPathSteps(result.path.length + (keyOf(activeStart) === keyOf(activeGoal) ? 0 : 1));
+            setPathCost(result.cost);
           }
         }
-      }, 24);
+      }, delay);
     },
-    [algo, stopAnimation, walls]
+    [algo, allowDiagonal, goal, speed, start, stopAnimation, walls, weights]
+  );
+
+  const runBenchmark = useCallback(
+    (opts?: {
+      walls?: Set<string>;
+      weights?: Set<string>;
+      start?: Point;
+      goal?: Point;
+      allowDiagonal?: boolean;
+    }) => {
+      const rows = benchmarkAllPathfinding(
+        opts?.walls ?? walls,
+        opts?.weights ?? weights,
+        opts?.start ?? start,
+        opts?.goal ?? goal,
+        opts?.allowDiagonal ?? allowDiagonal
+      );
+      setBenchmarkRows(rows);
+      setShowBenchmark(true);
+    },
+    [allowDiagonal, goal, start, walls, weights]
   );
 
   useEffect(() => {
     if (autoRunRequest && autoRunRequest.id > 0 && autoRunRequest.id !== lastAutoIdRef.current) {
       lastAutoIdRef.current = autoRunRequest.id;
-      const freshWalls = createInitialWalls();
-      setWalls(freshWalls);
-      setAlgo(autoRunRequest.algo);
-      handleStart(freshWalls, autoRunRequest.algo);
+      if (autoRunRequest.benchmark) {
+        runBenchmark();
+      } else {
+        setAlgo(autoRunRequest.algo);
+        handleStart({ algo: autoRunRequest.algo });
+      }
     }
-  }, [autoRunRequest, handleStart]);
+  }, [autoRunRequest, handleStart, runBenchmark]);
+
+  useEffect(() => {
+    if (showBenchmark) {
+      setBenchmarkRows(benchmarkAllPathfinding(walls, weights, start, goal, allowDiagonal));
+    }
+  }, [allowDiagonal, goal, showBenchmark, start, walls, weights]);
 
   useEffect(() => {
     return () => stopAnimation();
   }, [stopAnimation]);
 
-  // Draw canvas with crisp HiDPI scaling synced to CSS theme tokens
+  // Crisp HiDPI Canvas drawing synced to CSS theme tokens
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -425,9 +215,10 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
     if (!ctx) return;
 
     const styles = getComputedStyle(document.documentElement);
-    const colBg = styles.getPropertyValue('--canvas-bg').trim() || '#0d131b';
-    const colGrid = styles.getPropertyValue('--canvas-grid').trim() || '#1e293b';
-    const colWall = styles.getPropertyValue('--canvas-wall').trim() || '#334155';
+    const colBg = styles.getPropertyValue('--canvas-bg').trim() || '#0f131a';
+    const colGrid = styles.getPropertyValue('--canvas-grid').trim() || '#1e2633';
+    const colWall = styles.getPropertyValue('--canvas-wall').trim() || '#3a4659';
+    const colWeight = styles.getPropertyValue('--canvas-weight').trim() || 'rgba(168,85,247,0.28)';
     const colVisited = styles.getPropertyValue('--canvas-visited').trim() || 'rgba(45,212,191,0.24)';
     const colFrontier = styles.getPropertyValue('--canvas-frontier').trim() || 'rgba(45,212,191,0.52)';
     const colPath = styles.getPropertyValue('--canvas-path').trim() || '#f59e0b';
@@ -457,15 +248,31 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
         if (walls.has(k)) {
           ctx.fillStyle = colWall;
           ctx.fillRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
-        } else if (path.has(k)) {
-          ctx.fillStyle = colPath;
-          ctx.fillRect(x + 2, y + 2, CELL_SIZE - 4, CELL_SIZE - 4);
-        } else if (frontier.has(k)) {
-          ctx.fillStyle = colFrontier;
-          ctx.fillRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
-        } else if (visited.has(k)) {
-          ctx.fillStyle = colVisited;
-          ctx.fillRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+        } else {
+          if (weights.has(k)) {
+            ctx.fillStyle = colWeight;
+            ctx.fillRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+            // Subtle inner diamond so weighted terrain stays distinguishable under visited overlay
+            ctx.fillStyle = colWeight;
+            ctx.beginPath();
+            ctx.moveTo(x + CELL_SIZE / 2, y + 5);
+            ctx.lineTo(x + CELL_SIZE - 5, y + CELL_SIZE / 2);
+            ctx.lineTo(x + CELL_SIZE / 2, y + CELL_SIZE - 5);
+            ctx.lineTo(x + 5, y + CELL_SIZE / 2);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          if (path.has(k)) {
+            ctx.fillStyle = colPath;
+            ctx.fillRect(x + 2.5, y + 2.5, CELL_SIZE - 5, CELL_SIZE - 5);
+          } else if (frontier.has(k)) {
+            ctx.fillStyle = colFrontier;
+            ctx.fillRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+          } else if (visited.has(k)) {
+            ctx.fillStyle = colVisited;
+            ctx.fillRect(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+          }
         }
 
         ctx.strokeStyle = colGrid;
@@ -478,8 +285,8 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
     ctx.fillStyle = colStart;
     ctx.beginPath();
     ctx.arc(
-      START.c * CELL_SIZE + CELL_SIZE / 2,
-      START.r * CELL_SIZE + CELL_SIZE / 2,
+      start.c * CELL_SIZE + CELL_SIZE / 2,
+      start.r * CELL_SIZE + CELL_SIZE / 2,
       CELL_SIZE * 0.34,
       0,
       Math.PI * 2
@@ -490,8 +297,8 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
     ctx.fillStyle = colGoal;
     ctx.beginPath();
     ctx.arc(
-      GOAL.c * CELL_SIZE + CELL_SIZE / 2,
-      GOAL.r * CELL_SIZE + CELL_SIZE / 2,
+      goal.c * CELL_SIZE + CELL_SIZE / 2,
+      goal.r * CELL_SIZE + CELL_SIZE / 2,
       CELL_SIZE * 0.34,
       0,
       Math.PI * 2
@@ -499,7 +306,7 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
     ctx.fill();
 
     ctx.restore();
-  }, [frontier, path, theme, visited, walls]);
+  }, [frontier, goal.c, goal.r, path, start.c, start.r, theme, visited, walls, weights]);
 
   const getCellFromPointer = (e: React.PointerEvent<HTMLCanvasElement>): Point | null => {
     const canvas = canvasRef.current;
@@ -514,40 +321,110 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
   };
 
   const applyDraw = (p: Point) => {
-    if (isSpecial(p.r, p.c)) return;
+    const mode = dragModeRef.current;
     const k = keyOf(p);
-    setWalls((prev) => {
-      const next = new Set(prev);
-      if (drawModeRef.current === 'add') next.add(k);
-      else next.delete(k);
-      return next;
-    });
+
+    if (mode === 'start') {
+      if ((p.r === goal.r && p.c === goal.c) || walls.has(k)) return;
+      setStart(p);
+      setWeights((prev) => {
+        if (!prev.has(k)) return prev;
+        const next = new Set(prev);
+        next.delete(k);
+        return next;
+      });
+      return;
+    }
+
+    if (mode === 'goal') {
+      if ((p.r === start.r && p.c === start.c) || walls.has(k)) return;
+      setGoal(p);
+      setWeights((prev) => {
+        if (!prev.has(k)) return prev;
+        const next = new Set(prev);
+        next.delete(k);
+        return next;
+      });
+      return;
+    }
+
+    if (isEndpoint(p.r, p.c)) return;
+
+    if (brushMode === 'wall') {
+      setWalls((prev) => {
+        const next = new Set(prev);
+        if (mode === 'add') next.add(k);
+        else next.delete(k);
+        return next;
+      });
+      if (mode === 'add') {
+        setWeights((prev) => {
+          if (!prev.has(k)) return prev;
+          const next = new Set(prev);
+          next.delete(k);
+          return next;
+        });
+      }
+    } else {
+      if (walls.has(k)) return;
+      setWeights((prev) => {
+        const next = new Set(prev);
+        if (mode === 'add') next.add(k);
+        else next.delete(k);
+        return next;
+      });
+    }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const p = getCellFromPointer(e);
-    if (!p || isSpecial(p.r, p.c)) return;
+    if (!p) return;
     clearTrace();
-    isDrawingRef.current = true;
-    drawModeRef.current = walls.has(keyOf(p)) ? 'remove' : 'add';
     e.currentTarget.setPointerCapture(e.pointerId);
+
+    if (p.r === start.r && p.c === start.c) {
+      dragModeRef.current = 'start';
+      return;
+    }
+    if (p.r === goal.r && p.c === goal.c) {
+      dragModeRef.current = 'goal';
+      return;
+    }
+
+    const k = keyOf(p);
+    if (brushMode === 'wall') {
+      dragModeRef.current = walls.has(k) ? 'remove' : 'add';
+    } else {
+      dragModeRef.current = weights.has(k) ? 'remove' : 'add';
+    }
     applyDraw(p);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!isDrawingRef.current) return;
+    if (dragModeRef.current === 'none') return;
     const p = getCellFromPointer(e);
     if (p) applyDraw(p);
   };
 
   const handlePointerUp = () => {
-    isDrawingRef.current = false;
+    dragModeRef.current = 'none';
   };
+
+  const cycleSpeed = () => {
+    setSpeed((prev) => (prev === 1 ? 2 : prev === 2 ? 4 : 1));
+  };
+
+  const minCost = benchmarkRows
+    .filter((r) => r.found)
+    .reduce((acc, r) => Math.min(acc, r.cost), Infinity);
+  const minVisited = benchmarkRows
+    .filter((r) => r.found)
+    .reduce((acc, r) => Math.min(acc, r.visited), Infinity);
 
   return (
     <div className="algo-body">
       <div className="algo-toolbar">
-        <div className="algo-group" role="group" aria-label="Algorithmus wählen">
+        <div className="algo-group" role="group" aria-label="Suchalgorithmus wählen">
           {ALGO_ORDER.map((id) => (
             <button
               key={id}
@@ -577,9 +454,23 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
             className="algo-pill"
             onClick={() => {
               clearTrace();
-              setWalls(createRandomWalls());
+              setWeights(new Set());
+              setWalls(createRecursiveMaze(start, goal));
             }}
-            title="Zufalls-Labyrinth"
+            title="Labyrinth generieren (Recursive Backtracker)"
+            aria-label="Labyrinth generieren"
+          >
+            <Grid3x3 size={13} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="algo-pill"
+            onClick={() => {
+              clearTrace();
+              setWalls(createRandomWalls(start, goal));
+            }}
+            title="Zufällige Hindernisse"
+            aria-label="Zufällige Hindernisse"
           >
             <Shuffle size={13} aria-hidden="true" />
           </button>
@@ -589,8 +480,10 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
             onClick={() => {
               clearTrace();
               setWalls(new Set());
+              setWeights(new Set());
             }}
             title="Gitter leeren"
+            aria-label="Gitter leeren"
           >
             <Trash2 size={13} aria-hidden="true" />
           </button>
@@ -599,13 +492,68 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
             className="algo-pill"
             onClick={() => {
               clearTrace();
-              setWalls(createInitialWalls());
+              setStart(DEFAULT_START);
+              setGoal(DEFAULT_GOAL);
+              setWalls(createInitialWalls(DEFAULT_START, DEFAULT_GOAL));
+              setWeights(createInitialWeights(DEFAULT_START, DEFAULT_GOAL));
             }}
-            title="Standard-Labyrinth zurücksetzen"
+            title="Standard-Gitter zurücksetzen"
+            aria-label="Standard-Gitter zurücksetzen"
           >
             <RotateCcw size={13} aria-hidden="true" />
           </button>
         </div>
+      </div>
+
+      <div className="algo-subbar">
+        <div className="algo-group" role="group" aria-label="Pinsel und Bewegung">
+          <button
+            type="button"
+            className={`algo-mini-btn ${brushMode === 'wall' ? 'active' : ''}`}
+            onClick={() => setBrushMode('wall')}
+          >
+            Wand
+          </button>
+          <button
+            type="button"
+            className={`algo-mini-btn ${brushMode === 'weight' ? 'active' : ''}`}
+            onClick={() => setBrushMode('weight')}
+            title={`Gewichtete Sumpf-Felder mit Kosten ${WEIGHT_COST}`}
+          >
+            Sumpf ×{WEIGHT_COST}
+          </button>
+          <button
+            type="button"
+            className={`algo-mini-btn ${allowDiagonal ? 'active' : ''}`}
+            onClick={() => {
+              clearTrace();
+              setAllowDiagonal((prev) => !prev);
+            }}
+            title="4- oder 8-Richtungen-Bewegung umschalten"
+          >
+            {allowDiagonal ? '8-Dir' : '4-Dir'}
+          </button>
+          <button
+            type="button"
+            className="algo-mini-btn"
+            onClick={cycleSpeed}
+            title="Animationsgeschwindigkeit ändern"
+          >
+            {speed}×
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className={`algo-mini-btn ${showBenchmark ? 'active' : ''}`}
+          onClick={() => {
+            if (showBenchmark) setShowBenchmark(false);
+            else runBenchmark();
+          }}
+        >
+          <BarChart3 size={12} aria-hidden="true" />
+          <span>Vergleich</span>
+        </button>
       </div>
 
       <p className="algo-caption">{ALGO_META[algo].description}</p>
@@ -614,7 +562,7 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
         <canvas
           ref={canvasRef}
           className="algo-canvas"
-          aria-label="Interaktives Pathfinding-Gitter. Klicken und ziehen, um Wände zu zeichnen."
+          aria-label="Interaktives Pathfinding-Gitter. Start/Ziel ziehen oder Wände und Sumpf-Felder zeichnen."
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -626,7 +574,9 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
         <div>
           <span>Besucht: <strong>{visitedCount}</strong></span>
           {' · '}
-          <span>Pfad: <strong>{pathLength > 0 ? pathLength : '–'}</strong></span>
+          <span>Schritte: <strong>{pathSteps > 0 ? pathSteps : '–'}</strong></span>
+          {' · '}
+          <span>Kosten: <strong>{pathCost > 0 ? pathCost : '–'}</strong></span>
           {' · '}
           <span>Status: <strong>{status}</strong></span>
         </div>
@@ -640,11 +590,54 @@ export function PathfindingLab({ theme, autoRunRequest }: PathfindingLabProps) {
             Ziel
           </span>
           <span className="legend-item">
+            <span className="legend-swatch" style={{ background: 'var(--canvas-weight)' }} />
+            Sumpf ×{WEIGHT_COST}
+          </span>
+          <span className="legend-item">
             <span className="legend-swatch" style={{ background: 'var(--canvas-path)' }} />
             Pfad
           </span>
         </div>
       </div>
+
+      {showBenchmark && benchmarkRows.length > 0 && (
+        <div className="algo-bench" aria-label="Algorithmus-Vergleich auf dem aktuellen Gitter">
+          <table className="bench-table">
+            <thead>
+              <tr>
+                <th>Algorithmus</th>
+                <th>Besucht</th>
+                <th>Schritte</th>
+                <th>Kosten</th>
+                <th>Zeit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {benchmarkRows.map((row) => (
+                <tr
+                  key={row.algo}
+                  className={row.algo === algo ? 'current' : ''}
+                  onClick={() => {
+                    setAlgo(row.algo);
+                    handleStart({ algo: row.algo });
+                  }}
+                  title={`${ALGO_META[row.algo].label} starten`}
+                >
+                  <td>{ALGO_META[row.algo].label}</td>
+                  <td className={row.found && row.visited === minVisited ? 'best' : ''}>
+                    {row.visited}
+                  </td>
+                  <td>{row.found ? row.steps : '–'}</td>
+                  <td className={row.found && row.cost === minCost ? 'best' : ''}>
+                    {row.found ? row.cost : 'kein Pfad'}
+                  </td>
+                  <td>{row.elapsedMs.toFixed(2)} ms</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

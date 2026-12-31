@@ -25,6 +25,7 @@
   --canvas-bg: #0f131a;
   --canvas-grid: #1e2633;
   --canvas-wall: #3a4659;
+  --canvas-weight: rgba(168, 85, 247, 0.3);
   --canvas-visited: rgba(45, 212, 191, 0.24);
   --canvas-frontier: rgba(45, 212, 191, 0.52);
   --canvas-path: #f59e0b;
@@ -64,6 +65,7 @@
   --canvas-bg: #fafbfc;
   --canvas-grid: #dde2ea;
   --canvas-wall: #344054;
+  --canvas-weight: rgba(147, 51, 234, 0.2);
   --canvas-visited: rgba(15, 118, 110, 0.18);
   --canvas-frontier: rgba(13, 148, 136, 0.48);
   --canvas-path: #d97706;

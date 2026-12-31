@@ -1,16 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import { Sparkles, Terminal } from 'lucide-react';
+import { BarChart3, Network, Route, Terminal } from 'lucide-react';
 import { education, experienceIt } from '../data/cv';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { skillCategories } from '../data/skills';
 import type { Theme } from '../hooks/useTheme';
 import {
+  GraphLab,
+  MST_META,
+  MST_ORDER,
+  type MstAlgoKind,
+  type MstAutoRunRequest,
+} from './GraphLab';
+import {
   ALGO_META,
+  ALGO_ORDER,
   PathfindingLab,
   type AlgoKind,
   type AutoRunRequest,
 } from './PathfindingLab';
+import {
+  SORT_META,
+  SORT_ORDER,
+  SortingLab,
+  type SortAlgoKind,
+  type SortAutoRunRequest,
+} from './SortingLab';
 
 interface TerminalEntry {
   id: number;
@@ -26,12 +41,15 @@ interface DevConsoleProps {
   focusSignal: number;
 }
 
+type ConsoleTab = 'terminal' | 'algo' | 'sort' | 'mst';
+
 const KNOWN_COMMANDS = [
   'help',
   'whoami',
   'neofetch',
   'ls projects',
   'cat ',
+  'collaborators',
   'cv',
   'skills',
   'theme dark',
@@ -39,11 +57,23 @@ const KNOWN_COMMANDS = [
   'theme toggle',
   'algo',
   'algo astar',
+  'algo wastar',
   'algo dijkstra',
   'algo bfs',
   'algo dfs',
   'algo greedy',
   'algo bibfs',
+  'bench',
+  'sort',
+  'sort quick',
+  'sort merge',
+  'sort heap',
+  'sort insertion',
+  'sort bubble',
+  'sort selection',
+  'mst',
+  'mst kruskal',
+  'mst prim',
   'open projects',
   'open cv',
   'open skills',
@@ -65,6 +95,7 @@ function buildNeofetch(theme: Theme): string {
     '                    Studium:  Informatik (B.Sc., UPB)',
     `                    Stack:    Python · C# · Dart · Swift · Kotlin`,
     `                    Projekte: ${projects.length} dokumentiert`,
+    `                    Labor:    7 Path · 6 Sort · 2 MST`,
     `                    Theme:    ${theme} (${viewport})`,
   ].join('\n');
 }
@@ -75,8 +106,10 @@ export function DevConsole({
   onToggleTheme,
   focusSignal,
 }: DevConsoleProps) {
-  const [activeTab, setActiveTab] = useState<'terminal' | 'algo'>('terminal');
+  const [activeTab, setActiveTab] = useState<ConsoleTab>('terminal');
   const [autoRunRequest, setAutoRunRequest] = useState<AutoRunRequest | null>(null);
+  const [sortAutoRunRequest, setSortAutoRunRequest] = useState<SortAutoRunRequest | null>(null);
+  const [mstAutoRunRequest, setMstAutoRunRequest] = useState<MstAutoRunRequest | null>(null);
   const autoRunCounter = useRef(1);
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
@@ -92,7 +125,7 @@ export function DevConsole({
       id: 2,
       command: '',
       output:
-        'Tipp: "help" zeigt alle Befehle, "theme toggle" wechselt den Modus, "algo" startet den A*-Visualizer.',
+        'Tipp: "help" zeigt alle Befehle, "algo" startet A*, "sort quick" Quicksort, "mst kruskal" den Spannbaum-Visualizer.',
       tone: 'dim',
     },
   ]);
@@ -152,12 +185,16 @@ export function DevConsole({
           '  whoami             Kurzprofil anzeigen',
           '  neofetch           System- & Stack-Übersicht',
           '  ls projects        Alle Projekte mit Slug auflisten',
-          '  cat <slug>         Projektdetails (z. B. cat stagehopper)',
+          '  cat <slug>         Projektdetails (z. B. cat geoverse)',
+          '  collaborators      Alle Mitwirkenden & Projekte auflisten',
           '  cv                 Stationen aus Bildung & Beruf',
           '  skills             Tech-Stack nach Kategorie',
           '  theme <dark|light|toggle>',
           '                     Farbmodus live umschalten',
-          '  algo [name]        Suchalgorithmus starten (astar|dijkstra|bfs|dfs|greedy|bibfs)',
+          '  algo [name]        Suche starten (astar|wastar|dijkstra|bfs|dfs|greedy|bibfs)',
+          '  bench              Alle 7 Suchalgorithmen auf dem Gitter vergleichen',
+          '  sort [name]        Sortierung (quick|merge|heap|insertion|bubble|selection)',
+          '  mst [name]         Minimaler Spannbaum (kruskal|prim)',
           '  open <section>     projects | cv | skills | contact',
           '  clear              Terminal leeren',
         ].join('\n')
@@ -185,6 +222,29 @@ export function DevConsole({
       pushEntry(
         trimmed,
         `${list}\n\nDetails anzeigen mit: cat <slug> (z. B. cat geoverse)`
+      );
+      return;
+    }
+
+    if (cmd === 'collaborators' || cmd === 'team' || cmd === 'mitwirkende') {
+      const byPerson = new Map<string, { url?: string; projects: string[] }>();
+      for (const p of projects) {
+        for (const c of p.collaborators ?? []) {
+          const entry = byPerson.get(c.name) ?? { url: c.url, projects: [] };
+          if (c.url && !entry.url) entry.url = c.url;
+          entry.projects.push(p.title);
+          byPerson.set(c.name, entry);
+        }
+      }
+      const lines = Array.from(byPerson.entries())
+        .sort((a, b) => b[1].projects.length - a[1].projects.length || a[0].localeCompare(b[0], 'de'))
+        .map(([name, info]) => {
+          const suffix = info.url ? ` · ${info.url}` : '';
+          return `  ${name.padEnd(24)} ${info.projects.join(', ')}${suffix}`;
+        });
+      pushEntry(
+        trimmed,
+        `Mitwirkende über alle Projekte (${lines.length} Personen):\n\n${lines.join('\n')}`
       );
       return;
     }
@@ -264,19 +324,29 @@ export function DevConsole({
       return;
     }
 
+    if (cmd === 'bench' || cmd === 'benchmark') {
+      pushEntry(
+        trimmed,
+        'Öffne Pathfinding-Vergleich für alle 7 Suchalgorithmen auf dem aktuellen Gitter…',
+        'accent'
+      );
+      setActiveTab('algo');
+      setAutoRunRequest({ id: autoRunCounter.current++, algo: 'astar', benchmark: true });
+      return;
+    }
+
     if (cmd === 'algo' || cmd === 'astar' || cmd === 'pathfinding') {
-      const validAlgos: AlgoKind[] = ['astar', 'dijkstra', 'bfs', 'dfs', 'greedy', 'bibfs'];
       const normalized = arg.replace('-', '').replace('*', 'star');
       const chosen: AlgoKind =
         arg === ''
           ? 'astar'
-          : validAlgos.includes(normalized as AlgoKind)
+          : ALGO_ORDER.includes(normalized as AlgoKind)
             ? (normalized as AlgoKind)
             : 'astar';
-      if (arg !== '' && !validAlgos.includes(normalized as AlgoKind)) {
+      if (arg !== '' && !ALGO_ORDER.includes(normalized as AlgoKind)) {
         pushEntry(
           trimmed,
-          `Unbekannter Algorithmus "${arg}". Verfügbar: ${validAlgos.join(', ')}`,
+          `Unbekannter Algorithmus "${arg}". Verfügbar: ${ALGO_ORDER.join(', ')}`,
           'error'
         );
         return;
@@ -288,6 +358,56 @@ export function DevConsole({
       );
       setActiveTab('algo');
       setAutoRunRequest({ id: autoRunCounter.current++, algo: chosen });
+      return;
+    }
+
+    if (cmd === 'sort') {
+      const chosen: SortAlgoKind =
+        arg === ''
+          ? 'quick'
+          : SORT_ORDER.includes(arg as SortAlgoKind)
+            ? (arg as SortAlgoKind)
+            : 'quick';
+      if (arg !== '' && !SORT_ORDER.includes(arg as SortAlgoKind)) {
+        pushEntry(
+          trimmed,
+          `Unbekannter Sortieralgorithmus "${arg}". Verfügbar: ${SORT_ORDER.join(', ')}`,
+          'error'
+        );
+        return;
+      }
+      pushEntry(
+        trimmed,
+        `Starte ${SORT_META[chosen].label}sort (${SORT_META[chosen].complexity})…`,
+        'accent'
+      );
+      setActiveTab('sort');
+      setSortAutoRunRequest({ id: autoRunCounter.current++, algo: chosen });
+      return;
+    }
+
+    if (cmd === 'mst' || cmd === 'graph') {
+      const chosen: MstAlgoKind =
+        arg === ''
+          ? 'kruskal'
+          : MST_ORDER.includes(arg as MstAlgoKind)
+            ? (arg as MstAlgoKind)
+            : 'kruskal';
+      if (arg !== '' && !MST_ORDER.includes(arg as MstAlgoKind)) {
+        pushEntry(
+          trimmed,
+          `Unbekannter MST-Algorithmus "${arg}". Verfügbar: ${MST_ORDER.join(', ')}`,
+          'error'
+        );
+        return;
+      }
+      pushEntry(
+        trimmed,
+        `Starte ${MST_META[chosen].label} (${MST_META[chosen].complexity})…`,
+        'accent'
+      );
+      setActiveTab('mst');
+      setMstAutoRunRequest({ id: autoRunCounter.current++, algo: chosen });
       return;
     }
 
@@ -340,7 +460,7 @@ export function DevConsole({
   };
 
   return (
-    <div className="console-window no-print" aria-label="Interaktive Entwicklerkonsole">
+    <div className="console-window no-print" aria-label="Interaktives Terminal & Algorithmen-Labor">
       <div className="console-titlebar">
         <div className="console-tabs" role="tablist" aria-label="Konsole Modus">
           <button
@@ -351,7 +471,7 @@ export function DevConsole({
             onClick={() => setActiveTab('terminal')}
           >
             <Terminal size={12} aria-hidden="true" />
-            <span>&gt;_ Terminal</span>
+            <span>Terminal</span>
           </button>
           <button
             type="button"
@@ -360,15 +480,35 @@ export function DevConsole({
             className={`console-tab ${activeTab === 'algo' ? 'active' : ''}`}
             onClick={() => setActiveTab('algo')}
           >
-            <Sparkles size={12} aria-hidden="true" />
-            <span>Suchalgorithmen</span>
+            <Route size={12} aria-hidden="true" />
+            <span>Suche</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'sort'}
+            className={`console-tab ${activeTab === 'sort' ? 'active' : ''}`}
+            onClick={() => setActiveTab('sort')}
+          >
+            <BarChart3 size={12} aria-hidden="true" />
+            <span>Sortieren</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'mst'}
+            className={`console-tab ${activeTab === 'mst' ? 'active' : ''}`}
+            onClick={() => setActiveTab('mst')}
+          >
+            <Network size={12} aria-hidden="true" />
+            <span>MST</span>
           </button>
         </div>
 
         <span className="console-host">anton@paderborn:~$</span>
       </div>
 
-      {activeTab === 'terminal' ? (
+      {activeTab === 'terminal' && (
         <>
           <div
             ref={bodyRef}
@@ -401,7 +541,7 @@ export function DevConsole({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Befehl eingeben… (z. B. help, ls projects, algo)"
+              placeholder="Befehl eingeben… (z. B. help, bench, sort merge, mst prim)"
               aria-label="Terminal-Befehl"
               autoComplete="off"
               spellCheck={false}
@@ -409,7 +549,7 @@ export function DevConsole({
           </div>
 
           <div className="quick-chips" aria-label="Schnellbefehle">
-            {['neofetch', 'ls projects', 'theme toggle', 'algo', 'help'].map((cmd) => (
+            {['neofetch', 'algo', 'sort quick', 'mst kruskal', 'bench', 'help'].map((cmd) => (
               <button
                 key={cmd}
                 type="button"
@@ -421,8 +561,18 @@ export function DevConsole({
             ))}
           </div>
         </>
-      ) : (
+      )}
+
+      {activeTab === 'algo' && (
         <PathfindingLab theme={theme} autoRunRequest={autoRunRequest} />
+      )}
+
+      {activeTab === 'sort' && (
+        <SortingLab theme={theme} autoRunRequest={sortAutoRunRequest} />
+      )}
+
+      {activeTab === 'mst' && (
+        <GraphLab theme={theme} autoRunRequest={mstAutoRunRequest} />
       )}
     </div>
   );

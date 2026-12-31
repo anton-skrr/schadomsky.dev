@@ -217,7 +217,7 @@ export const projects: Project[] = [
     id: 'schadomsky-dev',
     slug: 'schadomsky-dev',
     title: 'schadomsky.dev',
-    tagline: 'Diese Seite — Portfolio mit Terminal und Suchalgorithmen',
+    tagline: 'Portfolio mit Terminal & interaktivem DuA-Algorithmen-Labor',
     category: 'Web & Uni',
     source: 'Eigenprojekt',
     year: '2026',
@@ -225,9 +225,9 @@ export const projects: Project[] = [
     summary:
       'Gebaut mit React, TypeScript und Vite. Kommt komplett ohne Backend und ohne externe Google-Fonts-Aufrufe aus und geht bei jedem Push über GitHub Actions live.',
     highlights: [
-      'Dark- und Lightmode, lokal gebündelte Schriftarten (`@fontsource`) und druckbarer Lebenslauf',
-      'Interaktives Terminal (`neofetch`, `ls`, `cat`, `theme`, `algo`) und Canvas-Visualizer für `A*`, `Dijkstra`, `BFS`, `DFS`, `Greedy` und `Bi-BFS`',
-      'Automatisches Deployment per GitHub Pages unter `schadomsky.dev`',
+      'Dark- und Lightmode, lokal gebündelte Schriftarten (`@fontsource`), Live-Suche nach Tech/Team und druckbarer Lebenslauf',
+      'Interaktives Terminal (`neofetch`, `ls`, `cat`, `collaborators`, `bench`, `algo`, `sort`, `mst`) mit Tab-Completion',
+      'Algorithmen-Labor: 7 Pathfinding-Algorithmen (inkl. Weighted A*, Labyrinth-Generator, Sumpf-Gewichten & Live-Vergleich), 6 Sortieralgorithmen sowie Kruskal & Prim (MST)',
     ],
     architecture:
       'Statische Single-Page-Application ohne Backend, Inhalte als typisierte TypeScript-Module unter `src/data/` und CI/CD über `.github/workflows/deploy.yml`.',

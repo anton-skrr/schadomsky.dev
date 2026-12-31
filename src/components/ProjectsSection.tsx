@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, ExternalLink, Github, Users } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github, Search, Users, X } from 'lucide-react';
 import {
   projectCategories,
   projects,
@@ -16,12 +16,28 @@ function sourceClass(source: Project['source']): string {
 
 export function ProjectsSection() {
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('Alle');
+  const [query, setQuery] = useState('');
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  const visibleProjects =
-    selectedCategory === 'Alle'
-      ? projects
-      : projects.filter((project) => project.category === selectedCategory);
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleProjects = projects.filter((project) => {
+    const matchesCategory =
+      selectedCategory === 'Alle' || project.category === selectedCategory;
+    if (!matchesCategory) return false;
+    if (!normalizedQuery) return true;
+
+    const haystack = [
+      project.title,
+      project.tagline,
+      project.summary,
+      ...project.techStack,
+      ...(project.collaborators ?? []).map((c) => c.name),
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return haystack.includes(normalizedQuery);
+  });
 
   return (
     <section id="projects" className="section">
@@ -54,11 +70,49 @@ export function ProjectsSection() {
               {cat}
             </button>
           ))}
+
+          <div className="project-search-wrap">
+            <Search size={14} className="project-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              className="project-search-input"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Suchen (Tech, Name, Team…)"
+              aria-label="Projekte durchsuchen"
+            />
+            {query && (
+              <button
+                type="button"
+                className="project-search-clear"
+                onClick={() => setQuery('')}
+                aria-label="Suche leeren"
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
           <span className="filter-count">
             {visibleProjects.length} / {projects.length} Projekte
           </span>
         </div>
 
+        {visibleProjects.length === 0 ? (
+          <div className="projects-empty">
+            <p>Keine Projekte für „{query}“ gefunden.</p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setQuery('');
+                setSelectedCategory('Alle');
+              }}
+            >
+              Filter zurücksetzen
+            </button>
+          </div>
+        ) : (
         <div className="projects-grid">
           {visibleProjects.map((project) => {
             const shownTags = project.techStack.slice(0, 5);
@@ -166,6 +220,7 @@ export function ProjectsSection() {
             );
           })}
         </div>
+        )}
       </div>
 
       <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
