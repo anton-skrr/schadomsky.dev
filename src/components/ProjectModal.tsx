@@ -33,7 +33,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   return (
     <div
-      className="modal-backdrop"
+      className={`modal-backdrop ${project.id === 'geoverse' ? 'modal-backdrop-full' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-project-title"
@@ -41,7 +41,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={`modal-panel ${project.id === 'geoverse' ? 'modal-panel-wide' : ''}`}>
+      <div className={`modal-panel ${project.id === 'geoverse' ? 'modal-panel-full' : ''}`}>
         <button
           type="button"
           className="icon-btn modal-close"

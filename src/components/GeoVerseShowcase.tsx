@@ -45,6 +45,8 @@ const STATS_URL = 'https://geoverse.icu/public-stats';
 
 const MODE_LABELS: Record<string, string> = {
   mapstrike: 'MapStrike',
+  rareearth: 'Rare Earth',
+  geogrid: 'GeoGrid',
   terratrace: 'TerraTrace',
   terradivide: 'TerraDivide',
   street: 'Street-Modus',
@@ -89,25 +91,37 @@ export function GeoVerseShowcase() {
   const fetchStats = useCallback(async () => {
     setStatus((prev) => (prev === 'live' ? 'live' : 'loading'));
     setLastError(null);
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 5000);
+    const load = async () => {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch(STATS_URL, {
+          signal: controller.signal,
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = (await res.json()) as GeoVersePublicStats;
+        if (!json || typeof json !== 'object' || !json.users || !json.countries) {
+          throw new Error('Ungültige Antwort');
+        }
+        return json;
+      } finally {
+        window.clearTimeout(timer);
+      }
+    };
+
     try {
-      const res = await fetch(STATS_URL, {
-        signal: controller.signal,
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = (await res.json()) as GeoVersePublicStats;
-      if (!json || typeof json !== 'object' || !json.users || !json.countries) {
-        throw new Error('Ungültige Antwort');
+      let json: GeoVersePublicStats;
+      try {
+        json = await load();
+      } catch {
+        json = await load();
       }
       setStats(json);
       setStatus('live');
     } catch {
       setStatus('offline');
       setLastError('Live-Endpunkt auf geoverse.icu ist noch nicht aktiv oder nicht erreichbar.');
-    } finally {
-      window.clearTimeout(timer);
     }
   }, []);
 

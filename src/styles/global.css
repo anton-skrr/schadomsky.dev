@@ -1055,6 +1055,13 @@ pre,
   padding: 20px;
 }
 
+.modal-backdrop-full {
+  padding: 0;
+  align-items: stretch;
+  background: #02040b;
+  backdrop-filter: none;
+}
+
 .modal-panel {
   width: 100%;
   max-width: 660px;
@@ -1068,8 +1075,19 @@ pre,
   position: relative;
 }
 
-.modal-panel-wide {
-  max-width: 920px;
+.modal-panel-full {
+  max-width: none;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 22px 28px 36px;
+  background:
+    radial-gradient(1200px 520px at 50% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+    #070b14;
 }
 
 /* GEOVERSE Live Showcase & 3D Night Globe */
@@ -1213,8 +1231,8 @@ pre,
 
 .gv-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.72fr);
+  gap: 16px;
   align-items: stretch;
 }
 
@@ -1230,7 +1248,8 @@ pre,
 .gv-globe-wrap {
   position: relative;
   width: 100%;
-  height: 360px;
+  height: min(68vh, 760px);
+  min-height: 420px;
   flex: 1;
   touch-action: none;
 }
@@ -1262,7 +1281,7 @@ pre,
 .gv-globe-controls {
   position: absolute;
   top: 10px;
-  right: 10px;
+  left: 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1502,7 +1521,7 @@ pre,
 
 .gv-tech-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1539,6 +1558,13 @@ pre,
   position: absolute;
   top: 18px;
   right: 18px;
+}
+
+.modal-panel-full .modal-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 8;
 }
 
 .modal-title {
@@ -2029,6 +2055,14 @@ pre,
   .contact-card {
     grid-template-columns: 1fr;
   }
+
+  .gv-tech-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gv-stage {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
@@ -2064,12 +2098,17 @@ pre,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .modal-panel-full {
+    padding: 18px 16px 28px;
+  }
+
   .gv-stage {
     grid-template-columns: 1fr;
   }
 
   .gv-globe-wrap {
-    height: 310px;
+    height: min(58vh, 520px);
+    min-height: 320px;
   }
 
   .gv-tech-grid {
