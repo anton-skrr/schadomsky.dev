@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownRight, FileText, Github, Mail, MapPin } from 'lucide-react';
+import { ArrowDownRight, FileText, Github, Globe, Mail, MapPin } from 'lucide-react';
 import { profile } from '../data/profile';
 import type { Theme } from '../hooks/useTheme';
 import { DevConsole } from './DevConsole';
@@ -59,6 +59,15 @@ export function Hero({ theme, onSetTheme, onToggleTheme, focusSignal }: HeroProp
           </div>
 
           <div className="hero-quicklinks no-print">
+            <a
+              href="https://geoverse.icu/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-quicklink"
+            >
+              <Globe size={15} aria-hidden="true" />
+              <span>geoverse.icu</span>
+            </a>
             <a
               href={profile.githubUrl}
               target="_blank"
