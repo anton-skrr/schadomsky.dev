@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ExternalLink, Github, X } from 'lucide-react';
 import type { Project } from '../data/projects';
+import { GeoVerseShowcase } from './GeoVerseShowcase';
 
 interface ProjectModalProps {
   project: Project | null;
@@ -40,7 +41,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-panel">
+      <div className={`modal-panel ${project.id === 'geoverse' ? 'modal-panel-wide' : ''}`}>
         <button
           type="button"
           className="icon-btn modal-close"
@@ -63,6 +64,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           {project.title}
         </h2>
         <p className="modal-subtitle">{project.tagline}</p>
+
+        {project.id === 'geoverse' && <GeoVerseShowcase />}
 
         {project.imageUrl && (
           <img
