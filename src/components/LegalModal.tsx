@@ -146,7 +146,7 @@ export function LegalModal({ tab, onClose, onSwitchTab }: LegalModalProps) {
             </p>
 
             <div className="modal-section-label">
-              3. Schriftarten, Cookies &amp; Tracking
+              3. Schriftarten, Cookies &amp; Webanalyse
             </div>
             <ul className="modal-list">
               <li>
@@ -155,9 +155,11 @@ export function LegalModal({ tab, onClose, onSwitchTab }: LegalModalProps) {
                 eingebunden. Es findet keine Verbindung zu Google-Fonts-Servern statt.
               </li>
               <li>
-                <strong>Keine Cookies &amp; kein Tracking:</strong> Es werden keine
-                Analyse-, Marketing- oder Tracking-Tools und keine Drittanbieter-Cookies
-                eingesetzt.
+                <strong>Cookiefreie Webanalyse (Cloudflare Web Analytics):</strong> Zur
+                anonymisierten Messung von Seitenaufrufen und Ladezeiten wird{' '}
+                <strong>Cloudflare Web Analytics</strong> (Cloudflare, Inc.) eingesetzt.
+                Der Dienst arbeitet ohne Cookies, ohne Cross-Site-Tracking und ohne
+                Nutzerprofile (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO).
               </li>
               <li>
                 <strong>Local Storage:</strong> Ausschließlich deine gewählte
